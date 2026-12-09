@@ -1,0 +1,252 @@
+<section class="checkout">
+
+  @if (confirmado(); as pedido) {
+    <div class="confirmacion">
+      @if (pedido.errorPago) {
+        <span class="sello">PEDIDO #{{ pedido.id }} // PENDIENTE DE PAGO</span>
+        <h1>Tu pedido está registrado.</h1>
+        <p class="confirmacion-texto">{{ pedido.errorPago }} Podés pagarlo desde "Mis pedidos".</p>
+      } @else if (comprobanteEnviado()) {
+        <span class="sello">PEDIDO #{{ pedido.id }} // COMPROBANTE RECIBIDO</span>
+        <h1>Gracias por tu compra.</h1>
+        <p class="confirmacion-texto">
+          Recibimos tu comprobante por <strong>{{ precio(pedido.total) }}</strong>. Lo verificamos y preparamos
+          {{ pedido.metodo === 'envio' ? 'el envío' : 'tu pedido para retirar' }}.
+        </p>
+        <p class="confirmacion-nota">Podés seguir el estado desde "Mis pedidos".</p>
+      } @else {
+        <span class="sello">PEDIDO #{{ pedido.id }} // PENDIENTE DE PAGO</span>
+        <h1>Falta un paso: la transferencia.</h1>
+        <p class="confirmacion-texto">Transferí el total y subí el comprobante para que preparemos el pedido.</p>
+        @if (pedido.datosTransferencia) {
+          <app-pago-transferencia class="confirmacion-pago"
+            [pedidoId]="pedido.id" [total]="pedido.total" [datos]="pedido.datosTransferencia"
+            (enviado)="comprobanteEnviado.set(true)" />
+        }
+        <p class="confirmacion-nota">Si ahora no podés, el comprobante también se sube desde "Mis pedidos".</p>
+      }
+      <div class="confirmacion-acciones">
+        <a routerLink="/pedidos" class="btn-secundario">Ver mis pedidos</a>
+        <a routerLink="/productos" class="btn-texto">Seguir comprando</a>
+      </div>
+    </div>
+
+  } @else if (carrito.items().length === 0) {
+    <div class="vacio">
+      <h1>Tu carrito está vacío.</h1>
+      <a routerLink="/productos" class="btn-secundario">Ver productos</a>
+    </div>
+
+  } @else {
+    <header class="cabecera">
+      <h1>Finalizar compra</h1>
+      <p class="bajada">La pieza correcta merece un buen cierre.</p>
+    </header>
+
+    @if (avisos().length) {
+      <ul class="avisos">
+        @for (aviso of avisos(); track aviso) {
+          <li>{{ aviso }}</li>
+        }
+      </ul>
+    }
+
+    <div class="cuerpo">
+
+      <div class="columna">
+        <section class="bloque">
+          <h2 class="bloque-titulo">Productos</h2>
+          <ul class="productos">
+            @for (item of carrito.items(); track item.stockId) {
+              <li class="producto">
+                <a [routerLink]="['/productos', item.productoId]" class="producto-foto">
+                  <img [src]="item.imagen" [alt]="item.nombre">
+                </a>
+                <div class="producto-info">
+                  <a [routerLink]="['/productos', item.productoId]" class="producto-nombre">{{ item.nombre }}</a>
+                  @if (item.talle && item.talle !== 'Único') {
+                    <span class="producto-talle">Talle {{ item.talle }}</span>
+                  }
+                  <span class="producto-unitario">
+                    {{ precio(item.precio) }} c/u
+                    @if (item.precioOriginal > item.precio) {
+                      <s>{{ precio(item.precioOriginal) }}</s>
+                    }
+                  </span>
+                </div>
+                <div class="cantidad">
+                  <button type="button" aria-label="Restar una unidad"
+                    (click)="carrito.cambiarCantidad(item.stockId, item.cantidad - 1)">−</button>
+                  <span>{{ item.cantidad }}</span>
+                  <button type="button" aria-label="Sumar una unidad"
+                    [disabled]="item.cantidad >= item.stockMax"
+                    (click)="carrito.cambiarCantidad(item.stockId, item.cantidad + 1)">+</button>
+                </div>
+                <span class="producto-total">{{ precio(item.precio * item.cantidad) }}</span>
+                <button type="button" class="quitar" aria-label="Quitar del carrito" (click)="carrito.quitar(item.stockId)">×</button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="bloque">
+          <h2 class="bloque-titulo">Entrega</h2>
+
+          @if (auth.estaLogueado()) {
+            <div class="form-entrega">
+              <div class="metodo" role="radiogroup" aria-label="Forma de entrega">
+                <button
+                  type="button"
+                  role="radio"
+                  class="metodo-opcion"
+                  [class.activo]="entrega().metodo_entrega === 'envio'"
+                  [attr.aria-checked]="entrega().metodo_entrega === 'envio'"
+                  (click)="cambiarMetodoEntrega('envio')">
+                  <span class="metodo-titulo">Envío a domicilio</span>
+                  <span class="metodo-texto">Te lo llevamos a la dirección que indiques.</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  class="metodo-opcion"
+                  [class.activo]="entrega().metodo_entrega === 'retiro'"
+                  [attr.aria-checked]="entrega().metodo_entrega === 'retiro'"
+                  (click)="cambiarMetodoEntrega('retiro')">
+                  <span class="metodo-titulo">Retiro en el showroom</span>
+                  <span class="metodo-texto">Te avisamos cuando esté listo para pasar a buscarlo.</span>
+                </button>
+              </div>
+
+              <div class="campos">
+                <div class="campo">
+                  <label [for]="'checkout-nombre'">Nombre de quien recibe *</label>
+                  <input [id]="'checkout-nombre'" type="text" maxlength="100" autocomplete="name"
+                    [ngModel]="entrega().nombre_destinatario" (ngModelChange)="cambiarEntrega('nombre_destinatario', $event)">
+                </div>
+
+                <div class="campo">
+                  <label [for]="'checkout-tel'">Teléfono *</label>
+                  <input [id]="'checkout-tel'" type="tel" maxlength="30" autocomplete="tel" placeholder="11 2233 4455"
+                    [ngModel]="entrega().telefono_contacto" (ngModelChange)="cambiarEntrega('telefono_contacto', $event)">
+                </div>
+
+                @if (entrega().metodo_entrega === 'envio') {
+                  <div class="campo">
+                    <label [for]="'checkout-dir'">Dirección *</label>
+                    <input [id]="'checkout-dir'" type="text" maxlength="150" autocomplete="street-address"
+                      placeholder="Calle, número, piso y depto"
+                      [ngModel]="entrega().direccion" (ngModelChange)="cambiarEntrega('direccion', $event)">
+                  </div>
+
+                  <div class="campo">
+                    <label [for]="'checkout-cp'">Código postal *</label>
+                    <input [id]="'checkout-cp'" type="text" maxlength="10" autocomplete="postal-code"
+                      [ngModel]="entrega().codigo_postal" (ngModelChange)="cambiarEntrega('codigo_postal', $event)">
+                  </div>
+
+                  <div class="campo">
+                    <label [for]="'checkout-ciudad'">Ciudad *</label>
+                    <input [id]="'checkout-ciudad'" type="text" maxlength="80" autocomplete="address-level2"
+                      [ngModel]="entrega().ciudad" (ngModelChange)="cambiarEntrega('ciudad', $event)">
+                  </div>
+
+                  <div class="campo">
+                    <label [for]="'checkout-prov'">Provincia *</label>
+                    <input [id]="'checkout-prov'" type="text" maxlength="80" autocomplete="address-level1"
+                      [ngModel]="entrega().provincia" (ngModelChange)="cambiarEntrega('provincia', $event)">
+                  </div>
+                }
+
+                <div class="campo ancho">
+                  <label [for]="'checkout-notas'">Indicaciones (opcional)</label>
+                  <input [id]="'checkout-notas'" type="text" maxlength="255"
+                    [placeholder]="entrega().metodo_entrega === 'envio' ? 'Timbre, horario en que hay alguien, entre calles...' : 'Quién lo retira, horario aproximado...'"
+                    [ngModel]="entrega().notas_entrega" (ngModelChange)="cambiarEntrega('notas_entrega', $event)">
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="sin-sesion">
+              <p>Para confirmar el pedido necesitás una cuenta. Tu carrito se mantiene mientras tanto.</p>
+              <div class="sin-sesion-acciones">
+                <a routerLink="/login" [queryParams]="{ volverA: '/carrito' }" class="btn-principal">Ingresar</a>
+                <a routerLink="/login" [queryParams]="{ modo: 'registrar', volverA: '/carrito' }" class="btn-secundario">Crear cuenta</a>
+              </div>
+            </div>
+          }
+        </section>
+
+        @if (auth.estaLogueado()) {
+          <section class="bloque">
+            <h2 class="bloque-titulo">Pago</h2>
+            <div class="metodo" role="radiogroup" aria-label="Forma de pago">
+              <button type="button" role="radio" class="metodo-opcion"
+                [class.activo]="metodoPago() === 'mercadopago'"
+                [attr.aria-checked]="metodoPago() === 'mercadopago'"
+                [disabled]="medios() && !medios()!.mercadopago_disponible"
+                (click)="metodoPago.set('mercadopago')">
+                <span class="metodo-titulo">Mercado Pago</span>
+                <span class="metodo-texto">
+                  @if (medios() && !medios()!.mercadopago_disponible) {
+                    No disponible por el momento.
+                  } @else {
+                    Tarjeta de crédito, débito o dinero en cuenta. Se confirma al instante.
+                  }
+                </span>
+              </button>
+              <button type="button" role="radio" class="metodo-opcion"
+                [class.activo]="metodoPago() === 'transferencia'"
+                [attr.aria-checked]="metodoPago() === 'transferencia'"
+                (click)="metodoPago.set('transferencia')">
+                <span class="metodo-titulo">Transferencia</span>
+                <span class="metodo-texto">Transferís al alias y subís el comprobante. Lo verificamos y preparamos tu pedido.</span>
+              </button>
+            </div>
+            <p class="bloque-nota">
+              @if (metodoPago() === 'mercadopago') {
+                Al confirmar te llevamos a Mercado Pago para pagar de forma segura. Nunca vemos los datos de tu tarjeta.
+              } @else {
+                Al confirmar te mostramos los datos para transferir y subís el comprobante.
+              }
+            </p>
+          </section>
+
+        }
+      </div>
+
+      <aside class="resumen">
+        <h2 class="bloque-titulo">Resumen</h2>
+
+        <div class="linea">
+          <span>Productos ({{ carrito.cantidadTotal() }})</span>
+          <span>{{ precio(carrito.subtotal() + carrito.ahorro()) }}</span>
+        </div>
+        @if (carrito.ahorro() > 0) {
+          <div class="linea ahorro">
+            <span>Descuentos</span>
+            <span>−{{ precio(carrito.ahorro()) }}</span>
+          </div>
+        }
+        <div class="linea">
+          <span>{{ entrega().metodo_entrega === 'envio' ? 'Envío' : 'Retiro en el local' }}</span>
+          <span>{{ costoEnvio() ? precio(costoEnvio()) : 'Sin costo' }}</span>
+        </div>
+        <div class="linea total">
+          <span>Total</span>
+          <span>{{ precio(totalFinal()) }}</span>
+        </div>
+
+        @if (auth.estaLogueado()) {
+          <button type="button" class="btn-principal btn-confirmar" [disabled]="!puedeConfirmar()" (click)="confirmar()">
+            {{ enviando() ? 'Confirmando…' : revisando() ? 'Revisando stock…' : metodoPago() === 'mercadopago' ? 'Ir a pagar' : 'Confirmar pedido' }}
+          </button>
+          @if (error()) {
+            <p class="error">{{ error() }}</p>
+          } @else if (errorEntrega()) {
+            <p class="pendiente">{{ errorEntrega() }}</p>
+          }
+        }
+      </aside>
+    </div>
+  }
+</section>

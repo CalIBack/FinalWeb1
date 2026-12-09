@@ -1,0 +1,40 @@
+<section class="detalle">
+
+  <a routerLink="/lookbooks" class="volver">‹ Lookbooks</a>
+
+  @if (cargando()) {
+    <p class="mensaje">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <div class="no-encontrado">
+      <h1>Este lookbook no está disponible</h1>
+      <p class="mensaje">Puede que no exista, que lo hayan borrado o que sea privado.</p>
+    </div>
+  } @else if (lookbook(); as lb) {
+    <header class="cabecera">
+      <div>
+        <span class="sello">LOOKBOOK // {{ fecha() }}</span>
+        <h1 class="titulo">{{ lb.titulo }}</h1>
+        <p class="autor">
+          por {{ lb.autor_nombre }}
+          @if (lb.acceso === 'compartido') { <span class="etiqueta">Compartido con vos</span> }
+          @if (puedeEditar() && !lb.publico) { <span class="etiqueta">Privado</span> }
+        </p>
+      </div>
+
+      @if (puedeEditar()) {
+        <a class="btn-editar" [routerLink]="['/lookbooks', lb.id, 'editar']">Editar</a>
+      }
+    </header>
+
+    @if (lb.descripcion) {
+      <p class="descripcion">{{ lb.descripcion }}</p>
+    }
+
+    <app-lookbook-grid [fotos]="lb.fotos" />
+
+    <div class="invitacion">
+      <p>¿Querés llevar este look a la realidad?</p>
+      <a routerLink="/contacto" class="btn-cita">Consultanos</a>
+    </div>
+  }
+</section>

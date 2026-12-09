@@ -1,0 +1,57 @@
+<div class="p-pagina">
+  <header class="p-cabecera">
+    <div>
+      <h1>Clientes</h1>
+      <p class="p-bajada">{{ totales().cuentas }} cuentas · {{ totales().compradores }} con compras · {{ totales().suspendidos }} suspendidas</p>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando clientes…</p>
+  } @else if (errorCarga()) {
+    <p class="p-aviso error">{{ errorCarga() }}</p>
+  } @else {
+    <div class="p-herramientas">
+      <div class="p-buscador">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Buscar por nombre, email o teléfono" [(ngModel)]="buscar">
+      </div>
+      <select class="p-select" aria-label="Filtro" [(ngModel)]="filtro">
+        <option value="todos">Todas las cuentas</option>
+        <option value="compradores">Con compras</option>
+        <option value="admins">Administradores</option>
+        <option value="suspendidos">Suspendidas</option>
+      </select>
+    </div>
+
+    @if (visibles().length === 0) {
+      <p class="p-vacio">Ninguna cuenta coincide.</p>
+    } @else {
+      <div class="p-lista">
+        <div class="p-lista-cabecera fila-cliente">
+          <span></span><span>Cuenta</span><span>Estado</span><span class="p-num">Pedidos</span><span class="p-num">Comprado</span><span class="p-num">Lookbooks</span><span>Desde</span>
+        </div>
+        @for (c of visibles(); track c.id) {
+          <a class="p-fila clic fila-cliente" [class.apagada]="c.suspendido" [routerLink]="['/panel/clientes', c.id]">
+            <span class="p-avatar">
+              @if (c.foto_perfil) { <img [src]="urlDeFoto(c.foto_perfil)" alt=""> } @else { {{ iniciales(c.nombre_completo) }} }
+            </span>
+            <span class="cuenta">
+              {{ c.nombre_completo }}
+              <span class="p-sub">{{ c.email }}</span>
+            </span>
+            <span class="estados">
+              @if (c.rol === 'admin') { <span class="p-chip oro">Admin</span> }
+              @if (c.suspendido) { <span class="p-chip peligro">Suspendida</span> }
+              @if (c.rol !== 'admin' && !c.suspendido) { <span class="p-chip tenue">Cliente</span> }
+            </span>
+            <span class="p-num">{{ c.pedidos }}</span>
+            <span class="p-num">{{ c.total_gastado ? precio(c.total_gastado) : '—' }}</span>
+            <span class="p-num">{{ c.lookbooks_visibles }}</span>
+            <span class="desde">{{ fechaCorta(c.fecha_registro) }}</span>
+          </a>
+        }
+      </div>
+    }
+  }
+</div>

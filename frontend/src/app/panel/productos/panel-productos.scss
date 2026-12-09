@@ -1,0 +1,40 @@
+.fila-producto {
+  grid-template-columns: 46px minmax(0, 2fr) minmax(0, 1fr) 130px 80px 190px;
+}
+
+.nombre {
+  min-width: 0;
+
+  .p-titulo-fila { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.categoria {
+  text-transform: capitalize;
+  color: rgba(255, 255, 255, 0.75);
+
+  .p-sub { text-transform: none; }
+}
+
+.stock {
+  font-weight: bold;
+
+  &.cero { color: var(--p-rojo); }
+  &.bajo { color: var(--color-acento); }
+}
+
+.estados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 900px) {
+  .fila-producto { grid-template-columns: 46px minmax(0, 1fr) 110px 70px; }
+  .fila-producto > :nth-child(3), .fila-producto > :nth-child(6) { display: none; }
+}
+
+@media (max-width: 560px) {
+  .fila-producto { grid-template-columns: 46px minmax(0, 1fr) 90px; }
+  .fila-producto > :nth-child(5) { display: none; }
+  .p-lista-cabecera.fila-producto { display: none; }
+}

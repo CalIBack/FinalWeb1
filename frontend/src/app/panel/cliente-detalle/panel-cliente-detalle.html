@@ -1,0 +1,139 @@
+<div class="p-pagina">
+  <a routerLink="/panel/clientes" class="p-volver">‹ Clientes</a>
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <p class="p-vacio">Esa cuenta no existe.</p>
+  } @else {
+    @let c = cliente()!;
+
+    <header class="p-cabecera cabecera">
+      <div class="identidad">
+        <span class="p-avatar grande">
+          @if (c.foto_perfil) { <img [src]="urlDeFoto(c.foto_perfil)" alt=""> } @else { {{ iniciales(c.nombre_completo) }} }
+        </span>
+        <div>
+          <h1>{{ c.nombre_completo }}</h1>
+          <p class="linea">
+            <a [href]="'mailto:' + c.email">{{ c.email }}</a>
+            @if (c.rol === 'admin') { <span class="p-chip oro">Administrador</span> }
+            @if (c.suspendido) { <span class="p-chip peligro">Suspendida</span> }
+            <span class="p-sub">Cuenta desde {{ fechaCorta(c.fecha_registro) }}</span>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    @if (aviso(); as a) {
+      <p class="p-aviso" [class.error]="a.error">{{ a.texto }}</p>
+    }
+
+    <dl class="cifras">
+      <div><dt>Pedidos</dt><dd>{{ c.pedidos }}</dd></div>
+      <div><dt>Comprado</dt><dd>{{ precio(c.total_gastado) }}</dd></div>
+      <div><dt>Lookbooks visibles</dt><dd>{{ c.lookbooks_visibles }}</dd></div>
+    </dl>
+
+    <div class="grilla">
+      <section class="p-tarjeta">
+        <h2 class="p-seccion-titulo">Contacto</h2>
+        <dl class="datos">
+          <div><dt>Email</dt><dd><a [href]="'mailto:' + c.email">{{ c.email }}</a></dd></div>
+          <div><dt>Teléfono</dt><dd>@if (c.telefono) { <a [href]="'tel:' + c.telefono">{{ c.telefono }}</a> } @else { — }</dd></div>
+        </dl>
+      </section>
+
+      <section class="p-tarjeta moderacion">
+        <h2 class="p-seccion-titulo">Moderación</h2>
+        @if (esUnoMismo()) {
+          <p class="p-nota">Es tu propia cuenta: no podés suspenderte ni quitarte el rol.</p>
+        } @else {
+          @if (c.suspendido) {
+            <p class="suspendida"><span>Suspendida:</span> {{ c.motivo_suspension }}</p>
+            <div class="p-botones">
+              <button type="button" class="p-btn chico" [disabled]="procesando()" (click)="reactivar()">Reactivar cuenta</button>
+            </div>
+          } @else if (suspendiendo()) {
+            <div class="motivos">
+              @for (m of motivos; track m) {
+                <button type="button" [class.activo]="motivo() === m" (click)="motivo.set(m)">{{ m }}</button>
+              }
+            </div>
+            <div class="p-campo">
+              <label for="motivo-susp">Motivo (lo ve al intentar entrar)</label>
+              <textarea id="motivo-susp" rows="2" maxlength="255" [(ngModel)]="motivo"></textarea>
+            </div>
+            <div class="p-botones">
+              <button type="button" class="p-btn-peligro chico" [disabled]="procesando()" (click)="suspender()">Suspender cuenta</button>
+              <button type="button" class="p-btn-texto" (click)="suspendiendo.set(false)">Volver</button>
+            </div>
+          } @else {
+            <p class="p-nota">Suspender: no puede iniciar sesión ni usar su cuenta, pero sus compras quedan registradas.</p>
+            <div class="p-botones">
+              @if (c.rol !== 'admin') {
+                <button type="button" class="p-btn-linea chico" [disabled]="procesando()" (click)="suspendiendo.set(true); motivo.set('')">Suspender</button>
+              }
+              <button type="button" class="p-btn-linea chico" [disabled]="procesando()" (click)="cambiarRol()">
+                {{ c.rol === 'admin' ? 'Quitar rol de admin' : 'Hacer administrador' }}
+              </button>
+            </div>
+          }
+
+          <div class="eliminar">
+            @if (c.pedidos > 0) {
+              <p class="p-nota">No se puede eliminar: tiene {{ c.pedidos }} {{ c.pedidos === 1 ? 'pedido' : 'pedidos' }} (son registros de venta). Si infringe las normas, suspendela.</p>
+            } @else {
+              <button type="button" class="p-btn-texto peligro" [disabled]="procesando()" (click)="eliminarCuenta()">Eliminar cuenta</button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="p-seccion">
+      <h2 class="p-seccion-titulo">Historial de compras</h2>
+      @if (c.historial_pedidos.length === 0) {
+        <p class="p-vacio">Todavía no compró nada.</p>
+      } @else {
+        <div class="p-lista">
+          @for (p of c.historial_pedidos; track p.id) {
+            <a class="p-fila clic fila-pedido" [routerLink]="['/panel/pedidos']" [queryParams]="{ pedido: p.id }">
+              <strong>#{{ p.id }}</strong>
+              <span>{{ fechaCorta(p.fecha_pedido) }}</span>
+              <span class="recortar">{{ p.detalles }}</span>
+              <span><span class="p-chip" [class.peligro]="p.estado === 'cancelado'" [class.ok]="p.estado === 'entregado'" [class.oro]="!['cancelado','entregado'].includes(p.estado)">{{ estadoPedido(p) }}</span></span>
+              <span class="p-num">{{ precio(p.total) }}</span>
+            </a>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="p-seccion">
+      <h2 class="p-seccion-titulo">Lookbooks públicos o compartidos <span class="p-nota">Los privados no se muestran</span></h2>
+      @if (c.historial_lookbooks.length === 0) {
+        <p class="p-vacio">No tiene lookbooks públicos ni compartidos.</p>
+      } @else {
+        <ul class="lookbooks">
+          @for (lb of c.historial_lookbooks; track lb.id) {
+            <li>
+              <img [src]="urlDeFoto(lb.imagen_inspiracion)" [alt]="lb.titulo">
+              <div>
+                <a [routerLink]="['/lookbooks', lb.id]" target="_blank">{{ lb.titulo }}</a>
+                <p class="meta">
+                  @if (lb.publico) { <span class="p-chip ok">En la galería</span> }
+                  @if (lb.veces_compartido) { <span class="p-chip oro">Compartido con {{ lb.veces_compartido }}</span> }
+                </p>
+                <div class="p-botones">
+                  @if (lb.publico) { <button type="button" class="p-btn-texto" (click)="ocultarLookbook(lb.id, lb.titulo)">Ocultar</button> }
+                  <button type="button" class="p-btn-texto peligro" (click)="eliminarLookbook(lb.id, lb.titulo)">Eliminar</button>
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

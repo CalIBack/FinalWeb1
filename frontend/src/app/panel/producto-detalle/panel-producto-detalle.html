@@ -1,0 +1,245 @@
+<div class="p-pagina">
+  <a routerLink="/panel/productos" class="p-volver">‹ Productos</a>
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando…</p>
+  } @else if (noEncontrado()) {
+    <p class="p-vacio">Ese producto no existe.</p>
+  } @else {
+    @let f = form();
+
+    <header class="p-cabecera cabecera">
+      <div class="identidad">
+        @if (f.portada) {
+          <img class="portada" [src]="url(f.portada)" alt="" (error)="sinFoto($event)">
+        } @else {
+          <span class="portada vacia">Sin foto</span>
+        }
+        <div>
+          <span class="p-chip" [class.oro]="editando()">{{ esNuevo() ? 'Nuevo producto' : editando() ? 'Editando' : 'Producto #' + id() }}</span>
+          <h1>{{ f.nombre || 'Sin nombre' }}</h1>
+          @if (!esNuevo()) {
+            <p class="estado-linea">
+              @if (producto()?.visible) { <span class="p-chip ok">En la tienda</span> } @else { <span class="p-chip tenue punteado">Oculto</span> }
+              @if (producto()?.variante_destacada) { <span class="p-chip oro">Destacado</span> }
+              <span class="p-sub">{{ precio(precioFinal()) }} · {{ stockTotal() }} en stock</span>
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="p-botones">
+        @if (editando()) {
+          <button type="button" class="p-btn" [disabled]="guardando()" (click)="guardar()">
+            {{ guardando() ? 'Guardando…' : esNuevo() ? 'Crear producto' : 'Guardar' }}
+          </button>
+          <button type="button" class="p-btn-linea" [disabled]="guardando()" (click)="descartar()">{{ esNuevo() ? 'Cancelar' : 'Descartar' }}</button>
+        } @else {
+          <button type="button" class="p-btn" (click)="editar()">Editar</button>
+          @if (producto()?.visible) {
+            <a class="p-btn-linea" [href]="'/productos/' + id()" target="_blank">Ver en la tienda</a>
+          }
+        }
+      </div>
+    </header>
+
+    @if (aviso(); as a) { <p class="p-aviso" [class.error]="a.error">{{ a.texto }}</p> }
+    @if (error()) {
+      <div class="p-aviso error">
+        {{ error() }}
+        @if (productoVendido()) {
+          <button type="button" class="p-btn-linea chico ocultar-ya" (click)="cambiarVisibilidad(false)">Ocultar de la tienda</button>
+        }
+      </div>
+    }
+
+    <div class="grilla">
+      <section class="p-tarjeta datos">
+        <h2 class="p-seccion-titulo">Datos</h2>
+        <div class="p-campos">
+          <div class="p-campo ancho">
+            <label for="pd-nombre">Nombre</label>
+            @if (editando()) {
+              <input id="pd-nombre" type="text" maxlength="100" [ngModel]="f.nombre" (ngModelChange)="cambiar('nombre', $event)">
+            } @else { <p class="p-valor">{{ f.nombre }}</p> }
+          </div>
+          <div class="p-campo ancho">
+            <label for="pd-ref">Referencia</label>
+            @if (editando()) {
+              <input id="pd-ref" type="text" maxlength="40" [placeholder]="referenciaPorDefecto()" [ngModel]="f.referencia" (ngModelChange)="cambiar('referencia', $event)">
+            } @else { <p class="p-valor">{{ f.referencia || referenciaPorDefecto() }}</p> }
+          </div>
+          <div class="p-campo ancho">
+            <label for="pd-desc">Descripción</label>
+            @if (editando()) {
+              <textarea id="pd-desc" rows="3" maxlength="450" [ngModel]="f.descripcion" (ngModelChange)="cambiar('descripcion', $event)"></textarea>
+            } @else { <p class="p-valor" [class.vacio]="!f.descripcion">{{ f.descripcion || 'Sin descripción' }}</p> }
+          </div>
+          <div class="p-campo">
+            <label for="pd-precio">Precio</label>
+            @if (editando()) {
+              <input id="pd-precio" type="number" min="1" step="100" [ngModel]="f.precio" (ngModelChange)="cambiar('precio', '' + ($event ?? ''))">
+            } @else { <p class="p-valor">{{ precio(+f.precio) }}</p> }
+          </div>
+          <div class="p-campo">
+            <label for="pd-desc-pct">Descuento</label>
+            @if (editando()) {
+              <input id="pd-desc-pct" type="text" maxlength="10" placeholder="15% o 10000" [ngModel]="f.descuento" (ngModelChange)="cambiar('descuento', $event)">
+              <p class="p-ayuda">
+                @if (descuentoNormalizado()) { Precio final: <strong>{{ precio(precioFinal()) }}</strong> } @else { Porcentaje (15%) o monto fijo (10000). }
+              </p>
+            } @else {
+              <p class="p-valor" [class.vacio]="!f.descuento">
+                @if (f.descuento) { {{ descuentoNormalizado().endsWith('%') ? f.descuento : '−' + precio(+f.descuento) }} → {{ precio(precioFinal()) }} } @else { Sin descuento }
+              </p>
+            }
+          </div>
+          <div class="p-campo ancho interruptores">
+            <label class="p-switch">
+              <input type="checkbox" [disabled]="!editando()" [ngModel]="f.visible" (ngModelChange)="cambiar('visible', $event)">
+              <span class="pista"></span> Visible en la tienda
+            </label>
+            <label class="p-switch">
+              <input type="checkbox" [disabled]="!editando()" [ngModel]="f.destacada" (ngModelChange)="cambiar('destacada', $event)">
+              <span class="pista"></span> Variante destacada del modelo
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="p-tarjeta clasificacion">
+        <h2 class="p-seccion-titulo">Clasificación</h2>
+        <div class="p-campos">
+          <div class="p-campo">
+            <label for="pd-cat">Categoría</label>
+            @if (editando()) {
+              <input id="pd-cat" type="text" maxlength="50" placeholder="ej. sacos" [ngModel]="f.categoria" (ngModelChange)="cambiarCarpeta('categoria', $event)" (blur)="cargarCarpeta()">
+            } @else { <p class="p-valor">{{ f.categoria }}</p> }
+          </div>
+          <div class="p-campo">
+            <label for="pd-sub">Subcategoría</label>
+            @if (editando()) {
+              <input id="pd-sub" type="text" maxlength="50" placeholder="opcional (ej. borcego)" [ngModel]="f.subcategoria" (ngModelChange)="cambiarCarpeta('subcategoria', $event)">
+            } @else { <p class="p-valor" [class.vacio]="!f.subcategoria">{{ f.subcategoria || 'Sin subcategoría' }}</p> }
+          </div>
+          <div class="p-campo">
+            <label for="pd-mod">Modelo</label>
+            @if (editando()) {
+              <input id="pd-mod" type="text" maxlength="50" placeholder="ej. pana" [ngModel]="f.modelo" (ngModelChange)="cambiarCarpeta('modelo', $event)" (blur)="cargarCarpeta()">
+            } @else { <p class="p-valor">{{ f.modelo }}</p> }
+          </div>
+          <div class="p-campo">
+            <label for="pd-det">Detalle / color</label>
+            @if (editando()) {
+              <input id="pd-det" type="text" maxlength="50" placeholder="opcional (ej. azul)" [ngModel]="f.detalle" (ngModelChange)="cambiarCarpeta('detalle', $event)" (blur)="cargarCarpeta()">
+            } @else { <p class="p-valor" [class.vacio]="!f.detalle">{{ f.detalle || 'Sin detalle' }}</p> }
+          </div>
+          <div class="p-campo ancho">
+            <span class="p-etiqueta">Carpeta de fotos</span>
+            <code class="ruta">{{ carpetaValida() ? carpeta() : 'Completá categoría y modelo' }}</code>
+            @if (editando() && carpetaCambio()) {
+              <p class="p-ayuda">Cambiaste la carpeta: las fotos se buscan en la nueva. Si estaban en la anterior, volvé a elegirlas o subilas.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="p-tarjeta fotos">
+        <h2 class="p-seccion-titulo">Fotos</h2>
+
+        @if (f.imagenes.length === 0) {
+          <p class="p-nota">Todavía no tiene fotos.</p>
+        } @else {
+          <ul class="galeria">
+            @for (archivo of f.imagenes; track archivo; let i = $index, primero = $first, ultimo = $last) {
+              <li [class.es-portada]="archivo === f.portada">
+                <img [src]="url(archivo)" [alt]="archivo" (error)="sinFoto($event)">
+                <span class="archivo">{{ archivo }}</span>
+                @if (archivo === f.portada) { <span class="marca-portada">Portada</span> }
+                @if (editando()) {
+                  <div class="foto-acciones">
+                    <button type="button" title="Usar de portada" [disabled]="archivo === f.portada" (click)="hacerPortada(archivo)">★</button>
+                    <button type="button" title="Mover a la izquierda" [disabled]="primero" (click)="moverFoto(i, -1)">‹</button>
+                    <button type="button" title="Mover a la derecha" [disabled]="ultimo" (click)="moverFoto(i, 1)">›</button>
+                    <button type="button" title="Quitar del producto" class="quitar" (click)="quitarFoto(archivo)">×</button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (editando()) {
+          <div class="sumar-fotos">
+            <label class="p-btn-linea chico subir" [class.deshabilitado]="!carpetaValida() || subiendo()">
+              {{ subiendo() ? 'Subiendo ' + subiendo() + '…' : '+ Subir fotos' }}
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="!carpetaValida() || subiendo() > 0" (change)="subir($event)">
+            </label>
+            <span class="p-nota">
+              @if (carpetaValida()) { <code>{{ carpeta() }}</code> } @else { Completá categoría y modelo para subir fotos. }
+            </span>
+          </div>
+
+          @if (disponibles().length) {
+            <div class="carpeta">
+              <span class="p-etiqueta">Ya están en la carpeta: tocá para agregarlas</span>
+              <ul class="galeria chica">
+                @for (archivo of disponibles(); track archivo) {
+                  <li>
+                    <button type="button" class="elegir" (click)="agregarFoto(archivo)" [title]="'Agregar ' + archivo">
+                      <img [src]="url(archivo)" [alt]="archivo" (error)="sinFoto($event)">
+                      <span class="archivo">+ {{ archivo }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          } @else if (cargandoCarpeta()) {
+            <p class="p-nota">Buscando fotos en la carpeta…</p>
+          }
+        }
+      </section>
+
+      <section class="p-tarjeta talles">
+        <h2 class="p-seccion-titulo">Talles y stock <span class="p-nota">{{ stockTotal() }} unidades</span></h2>
+        <div class="tabla-talles">
+          <div class="t-cabecera"><span>Talle</span><span>Stock</span><span></span></div>
+          @for (t of talles(); track $index; let i = $index) {
+            <div class="t-fila" [class.borrar]="t.eliminar">
+              @if (editando()) {
+                <input type="text" maxlength="20" aria-label="Talle" placeholder="M, 42, Único…" [disabled]="!!t.eliminar" [ngModel]="t.talle" (ngModelChange)="cambiarTalle(i, { talle: $event })">
+                <input type="number" min="0" step="1" aria-label="Stock" [disabled]="!!t.eliminar" [ngModel]="t.stock" (ngModelChange)="cambiarTalle(i, { stock: $event })">
+                <button type="button" class="p-btn-texto peligro" (click)="quitarTalle(i)">{{ t.eliminar ? 'Deshacer' : 'Quitar' }}</button>
+              } @else {
+                <span>{{ t.talle }}</span>
+                <span class="cantidad" [class.cero]="t.stock === 0">{{ t.stock }}</span>
+                <span></span>
+              }
+            </div>
+          }
+        </div>
+        @if (editando()) {
+          <button type="button" class="p-btn-texto agregar-talle" (click)="agregarTalle()">+ Agregar talle</button>
+          <p class="p-nota">Un talle que ya se vendió no se puede borrar (rompería el historial): dejalo en 0.</p>
+        }
+      </section>
+    </div>
+
+    @if (!esNuevo()) {
+      @if (!editando()) {
+        <section class="p-seccion riesgo">
+          <h2 class="p-seccion-titulo">Quitar de la venta</h2>
+          <div class="p-botones">
+            @if (producto()?.visible) {
+              <button type="button" class="p-btn-linea" (click)="cambiarVisibilidad(false)">Ocultar de la tienda</button>
+            } @else {
+              <button type="button" class="p-btn-linea" (click)="cambiarVisibilidad(true)">Volver a mostrar en la tienda</button>
+            }
+            <button type="button" class="p-btn-peligro" (click)="eliminar()">Eliminar producto</button>
+          </div>
+          <p class="p-nota">Ocultar lo saca de la tienda y conserva todo. Eliminar solo es posible si nunca se vendió.</p>
+        </section>
+      }
+    }
+  }
+</div>

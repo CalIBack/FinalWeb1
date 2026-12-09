@@ -1,0 +1,3006 @@
+{
+    "info": {
+        "name": "API SOMOS GENTLEMAN",
+        "description": "Toda la API del sitio, por secciones. Cada carpeta empieza con su login, así se puede correr sola o la colección entera de arriba abajo (Run collection).\n\nLa dirección del backend está en la variable 'base' de la colección: cambiala si el sitio está en otra carpeta o dominio.\n\nPrimero: '0. Instalación > Restablecer Base de Datos'. Para volver a los datos de prueba, correrlo de nuevo logueado como admin.\n\nLos pedidos que suben archivos (Subir Foto, Subir Comprobante, Subir Foto a la Carpeta) necesitan que elijas un archivo en Body > form-data.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base",
+            "value": "http://localhost/FinalWeb1/backend"
+        }
+    ],
+    "item": [
+        {
+            "name": "0. Instalación",
+            "item": [
+                {
+                    "name": "Restablecer Base de Datos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/restablecer",
+                        "description": "Borra las tablas y las vuelve a crear con los datos de prueba de adicional/dump.sql, en la base de config/config.php. También borra las fotos y comprobantes que se subieron probando.\n\nLa primera vez (base sin tablas) no pide sesión. Después, solo un administrador: correr antes 'Login (Administrador)'.\n\nUsuarios de prueba (contraseña 'secret'): admin@somosgentleman.com, cliente@email.com, padrino@email.com."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "1. Sesión y registro",
+            "item": [
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Login (Padrino)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"padrino@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Login con Contraseña Incorrecta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"otra\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Login con Inyección SQL",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"' OR '1'='1\",\n    \"password\": \"' OR '1'='1\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Las consultas son preparadas: el texto nunca se mezcla con el SQL."
+                    }
+                },
+                {
+                    "name": "Cerrar Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/logout"
+                    }
+                },
+                {
+                    "name": "Registro (Público)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('usuario_nuevo', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_completo\": \"Nuevo Cliente\",\n    \"email\": \"nuevo@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Nombre (2 a 100 caracteres), email válido y contraseña de al menos 6."
+                    }
+                },
+                {
+                    "name": "Registro con Email Repetido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_completo\": \"Otro\",\n    \"email\": \"nuevo@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Registro con Datos Inválidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_completo\": \"X\",\n    \"email\": \"no-es-un-mail\",\n    \"password\": \"1\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "2. Tienda (Público)",
+            "item": [
+                {
+                    "name": "Cerrar Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/logout"
+                    }
+                },
+                {
+                    "name": "Productos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/productos",
+                        "description": "Solo los visibles, con su stock por talle."
+                    }
+                },
+                {
+                    "name": "Producto por ID",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/productos/10"
+                    }
+                },
+                {
+                    "name": "Medios de Pago",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pagos",
+                        "description": "Si Mercado Pago está configurado, el costo de envío y los datos para transferir."
+                    }
+                },
+                {
+                    "name": "Galería de Lookbooks",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks",
+                        "description": "Solo los públicos."
+                    }
+                },
+                {
+                    "name": "Lookbook Público",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/2"
+                    }
+                },
+                {
+                    "name": "Lookbook Privado sin Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 404', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/1",
+                        "description": "Un privado responde 404 a quien no puede verlo: no se confirma que exista."
+                    }
+                },
+                {
+                    "name": "Mis Pedidos sin Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pedidos"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "3. Perfil (Cliente)",
+            "item": [
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Mi Perfil",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/perfil"
+                    }
+                },
+                {
+                    "name": "Actualizar Datos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/perfil",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_completo\": \"Cliente Elegante\",\n    \"telefono\": \"1122334455\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Cambiar Contraseña con la Actual Incorrecta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/perfil",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"password_actual\": \"otra\",\n    \"password_nueva\": \"nueva123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Cambiar Email: Rechazado",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/perfil",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"otro@email.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "El email lo cambia el administrador."
+                    }
+                },
+                {
+                    "name": "Eliminar Mi Cuenta con Pedidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/perfil",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Una cuenta con pedidos no se borra: son registros de venta."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "4. Compras (Cliente)",
+            "item": [
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Crear Pedido: Retiro y Transferencia",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('pedido_transferencia', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"detalles\": \"9####9\",\n    \"metodo_entrega\": \"retiro\",\n    \"metodo_pago\": \"transferencia\",\n    \"nombre_destinatario\": \"Cliente Elegante\",\n    \"telefono_contacto\": \"1122334455\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "'detalles': ids de productos_stock separados por '####'; repetir un id suma unidades ('9####9' son 2 camisas talle M).\n\nEl total lo calcula el servidor con los precios y descuentos de la base. El stock se descuenta en el momento.\n\nmetodo_pago: 'transferencia' (la respuesta trae los datos para transferir) o 'mercadopago'."
+                    }
+                },
+                {
+                    "name": "Crear Pedido: Envío y Mercado Pago",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('pedido_mp', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"detalles\": \"14\",\n    \"metodo_entrega\": \"envio\",\n    \"metodo_pago\": \"mercadopago\",\n    \"nombre_destinatario\": \"Cliente Elegante\",\n    \"telefono_contacto\": \"1122334455\",\n    \"direccion\": \"Av. Santa Fe 1234, 5° B\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\",\n    \"codigo_postal\": \"1059\",\n    \"notas_entrega\": \"Timbre 5B\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Con envío se suma ENVIO_COSTO de config.php y la dirección es obligatoria."
+                    }
+                },
+                {
+                    "name": "Pedir más que el Stock",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"detalles\": \"7####7\",\n    \"metodo_entrega\": \"retiro\",\n    \"metodo_pago\": \"transferencia\",\n    \"nombre_destinatario\": \"Cliente Elegante\",\n    \"telefono_contacto\": \"1122334455\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "El saco talle L tiene 1 unidad: no se descuenta nada."
+                    }
+                },
+                {
+                    "name": "Mis Pedidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pedidos",
+                        "description": "Cada pedido trae sus 'items' y 'permisos': cancelar, pagar y subir_comprobante según el estado."
+                    }
+                },
+                {
+                    "name": "Pedido por ID",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pedidos/3"
+                    }
+                },
+                {
+                    "name": "Pedido de Otro Cliente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403 o 404', () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pedidos/7"
+                    }
+                },
+                {
+                    "name": "Subir Comprobante",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/comprobantes/{{pedido_transferencia}}",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "comprobante",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        },
+                        "description": "Campo 'comprobante': una captura JPG, PNG o WEBP, hasta 15 MB. Se valida el contenido real del archivo. Queda en la carpeta comprobantes, que no se puede abrir desde el navegador.\n\nElegí un archivo en Body > form-data."
+                    }
+                },
+                {
+                    "name": "Link de Mercado Pago",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201 o 502 o 503', () => pm.expect(pm.response.code).to.be.oneOf([201, 502, 503]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('orden_mp', pm.response.json().orden_id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/pagos/{{pedido_mp}}",
+                        "description": "Crea la orden en Mercado Pago y devuelve 'url' para pagar. Sin MP_ACCESS_TOKEN en config.php responde 503; si Mercado Pago no responde, 502."
+                    }
+                },
+                {
+                    "name": "Confirmar Pago de Mercado Pago",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200 o 400 o 502 o 503', () => pm.expect(pm.response.code).to.be.oneOf([200, 400, 502, 503]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pagos/{{pedido_mp}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"order_id\": \"{{orden_mp}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Lo llama la página de vuelta de Mercado Pago. Consulta la orden: si está acreditada por el total del pedido, el pedido pasa a 'en proceso'. Sin pagar responde estado_pago 'pending'."
+                    }
+                },
+                {
+                    "name": "Pagar con Mercado Pago un Pedido por Transferencia",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/pagos/3"
+                    }
+                },
+                {
+                    "name": "Cancelar Pedido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/{{pedido_mp}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"cancelado\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "El cliente solo puede cancelar, y mientras el pedido está pendiente. El stock vuelve a la venta."
+                    }
+                },
+                {
+                    "name": "Cancelar un Pedido Pago en Preparación",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/1",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"cancelado\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Se puede mientras no salió del local. Como ya estaba pago, queda la nota para que el admin devuelva el dinero."
+                    }
+                },
+                {
+                    "name": "Cancelar un Pedido Listo para Retirar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/6",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"cancelado\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "5. Lookbooks y Compartir",
+            "item": [
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Subir Foto",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('foto', pm.response.json().ruta);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/upload",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "imagen",
+                                    "type": "file",
+                                    "src": ""
+                                }
+                            ]
+                        },
+                        "description": "JPG, PNG o WEBP hasta 15 MB. Se valida el contenido real y se guarda con un nombre al azar. Devuelve la 'ruta' para usar en el lookbook.\n\nElegí un archivo en Body > form-data."
+                    }
+                },
+                {
+                    "name": "Mis Lookbooks",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks?vista=mios"
+                    }
+                },
+                {
+                    "name": "Crear Lookbook",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('lookbook', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"Mi look de boda\",\n    \"descripcion\": \"Traje azul con Chelsea negro.\",\n    \"publico\": false,\n    \"fotos\": [\n        \"{{foto}}\",\n        \"assets/images/productos/zapatos/chelsea/negro/1.png\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "'fotos': lista de rutas en el orden en que se muestran (las que devuelve 'Subir Foto' o fotos del catálogo). Hasta LOOKBOOK_MAX_FOTOS."
+                    }
+                },
+                {
+                    "name": "Crear con una Foto de Otro Sitio",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"X\",\n    \"fotos\": [\n        \"https://otro-sitio.com/a.png\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar Lookbook",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks/{{lookbook}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"Mi look de boda (final)\",\n    \"publico\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Todos los campos son opcionales. Si se manda 'fotos', las que se quitaron se borran del servidor."
+                    }
+                },
+                {
+                    "name": "Buscar Usuarios",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/directorio?q=padri",
+                        "description": "Para elegir con quién compartir: por nombre o email exacto, mínimo 2 letras. No devuelve emails."
+                    }
+                },
+                {
+                    "name": "Compartir con Otro Usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('compartido', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/compartidos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"lookbook_id\": \"{{lookbook}}\",\n    \"usuario_receptor_id\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Compartir Dos Veces",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/compartidos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"lookbook_id\": \"{{lookbook}}\",\n    \"usuario_receptor_id\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Con Quién lo Compartí",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/compartidos?lookbook_id={{lookbook}}"
+                    }
+                },
+                {
+                    "name": "Login (Padrino)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"padrino@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Compartidos Conmigo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks?vista=compartidos"
+                    }
+                },
+                {
+                    "name": "Ver Lookbook Compartido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/{{lookbook}}"
+                    }
+                },
+                {
+                    "name": "Editar Lookbook Ajeno",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403 o 404', () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks/{{lookbook}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"Otro\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Ver Lookbook Privado Ajeno",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/1",
+                        "description": "El lookbook 1 es privado de cliente@email.com, pero se lo compartió al padrino."
+                    }
+                },
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Dejar de Compartir",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/compartidos/{{compartido}}"
+                    }
+                },
+                {
+                    "name": "Eliminar Lookbook",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/{{lookbook}}",
+                        "description": "Borra también las fotos subidas que ya no usa nadie."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "6. Panel: Productos y Stock (Admin)",
+            "item": [
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Catálogo con Ocultos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/productos?vista=todos"
+                    }
+                },
+                {
+                    "name": "Crear Producto",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('producto', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/productos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Corbata Pique\",\n    \"descripcion\": \"Clásica corbata de pique.\",\n    \"precio\": 25000,\n    \"descuento\": \"10%\",\n    \"categoria\": \"accesorios\",\n    \"subcategoria\": \"corbatas\",\n    \"modelo\": \"pique\",\n    \"detalle\": \"negro\",\n    \"variante_destacada\": true,\n    \"visible\": true,\n    \"imagen_portada\": \"1.jpg\",\n    \"imagenes\": [\n        \"1.jpg\"\n    ],\n    \"variaciones_stock\": [\n        {\n            \"talle\": \"Único\",\n            \"stock\": 20\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "categoria/modelo/detalle forman la carpeta de las fotos: assets/images/productos/accesorios/pique/negro. 'descuento' es un porcentaje ('10%') o un monto fijo ('5000')."
+                    }
+                },
+                {
+                    "name": "Crear con Datos Inválidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/productos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Corbata\",\n    \"precio\": -5,\n    \"categoria\": \"acceso rios\",\n    \"subcategoria\": \"x\",\n    \"modelo\": \"../seda\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Subir Foto a la Carpeta del Producto",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/imagenes",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "imagen",
+                                    "type": "file",
+                                    "src": ""
+                                },
+                                {
+                                    "key": "categoria",
+                                    "value": "accesorios",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "modelo",
+                                    "value": "pique",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "detalle",
+                                    "value": "negro",
+                                    "type": "text"
+                                }
+                            ]
+                        },
+                        "description": "Guarda la foto con el siguiente número libre (1.jpg, 2.jpg...). Elegí un archivo en Body > form-data."
+                    }
+                },
+                {
+                    "name": "Fotos de la Carpeta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/imagenes?categoria=accesorios&modelo=pique&detalle=negro"
+                    }
+                },
+                {
+                    "name": "Actualizar Producto",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/productos/{{producto}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"precio\": 28000,\n    \"descuento\": \"15%\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Ocultar de la Tienda",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/productos/{{producto}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"visible\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Stock: Todas las Variantes",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/stock"
+                    }
+                },
+                {
+                    "name": "Stock: Agregar Talle",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                    "if (pm.response.code < 300) pm.collectionVariables.set('stock', pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/stock",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"producto_id\": \"{{producto}}\",\n    \"talle\": \"Largo\",\n    \"stock\": 5\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Stock: Reponer",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/stock/{{stock}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"stock\": 12\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Stock: Eliminar Talle",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/stock/{{stock}}"
+                    }
+                },
+                {
+                    "name": "Eliminar Producto sin Ventas",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/productos/{{producto}}"
+                    }
+                },
+                {
+                    "name": "Eliminar Producto Vendido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/productos/5",
+                        "description": "Uno que ya se vendió no se borra (rompería los pedidos): se oculta."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "7. Panel: Usuarios (Admin)",
+            "item": [
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Usuarios",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/usuarios"
+                    }
+                },
+                {
+                    "name": "Usuario por ID",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/usuarios/2"
+                    }
+                },
+                {
+                    "name": "Clientes con Resumen",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/clientes",
+                        "description": "Pedidos, total gastado y lookbooks de cada cuenta."
+                    }
+                },
+                {
+                    "name": "Ficha del Cliente",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/clientes/2"
+                    }
+                },
+                {
+                    "name": "Actualizar Usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre_completo\": \"Padrino Boda\",\n    \"telefono\": \"1199887766\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Suspender Cuenta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"suspendido\": true,\n    \"motivo_suspension\": \"Lookbooks con contenido inapropiado.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "No puede entrar y ve el motivo. Exige motivo."
+                    }
+                },
+                {
+                    "name": "Login de Cuenta Suspendida",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"padrino@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Cerrar Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/logout"
+                    }
+                },
+                {
+                    "name": "Lookbook de una Cuenta Suspendida",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 404', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/2",
+                        "description": "Mientras la cuenta está suspendida sus lookbooks no se ven en la galería ni para quienes los recibieron. El admin sí los ve."
+                    }
+                },
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Reactivar Cuenta",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/usuarios/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"suspendido\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar Usuario con Pedidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/usuarios/2"
+                    }
+                },
+                {
+                    "name": "Eliminar Usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/usuarios/{{usuario_nuevo}}",
+                        "description": "El que se creó en 'Registro (Público)'."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "8. Panel: Pedidos y Pagos (Admin)",
+            "item": [
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Todos los Pedidos",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/pedidos?vista=todos"
+                    }
+                },
+                {
+                    "name": "Ver Comprobante",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/comprobantes/5",
+                        "description": "Devuelve el archivo. Solo el dueño del pedido o un admin."
+                    }
+                },
+                {
+                    "name": "Rechazar Comprobante sin Motivo",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/comprobantes/5",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"accion\": \"rechazar\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Aprobar Comprobante",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/comprobantes/5",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"accion\": \"aprobar\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "El pedido pasa a 'en proceso'. Para rechazar: {\"accion\": \"rechazar\", \"motivo\": \"...\"}; el archivo se borra y el cliente ve el motivo."
+                    }
+                },
+                {
+                    "name": "Rechazar Comprobante",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/comprobantes/{{pedido_transferencia}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"accion\": \"rechazar\",\n    \"motivo\": \"El monto transferido no coincide con el total.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Avanzar Pedido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/6",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"entregado\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Estados: pendiente, en proceso, listo, enviado, entregado, cancelado. Un pedido cancelado no se reactiva."
+                    }
+                },
+                {
+                    "name": "Estado Inválido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/6",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"perdido\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Reactivar un Pedido Cancelado",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/pedidos/{{pedido_mp}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"estado\": \"en proceso\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar Pedido Cancelado",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{base}}/pedidos/{{pedido_mp}}",
+                        "description": "Solo pedidos pendientes o cancelados. Si estaba pendiente, el stock vuelve a la venta."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "9. Panel: Lookbooks (Admin)",
+            "item": [
+                {
+                    "name": "Login (Administrador)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@somosgentleman.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Lookbooks para Moderar",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks?vista=todos",
+                        "description": "Los públicos o compartidos. Los privados sin compartir no los ve ni el admin."
+                    }
+                },
+                {
+                    "name": "Editar Lookbook Ajeno",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"Otro\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Ocultar Lookbook de la Galería",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"publico\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Sobre lookbooks ajenos el admin solo puede ocultarlos: queda privado de su autor."
+                    }
+                },
+                {
+                    "name": "Ver Lookbook Privado sin Compartir",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 404', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/lookbooks/5"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "10. Permisos",
+            "item": [
+                {
+                    "name": "Login (Cliente)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/login",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"cliente@email.com\",\n    \"password\": \"secret\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "La sesión queda en la cookie fw_sesion, que Postman manda sola en los pedidos siguientes."
+                    }
+                },
+                {
+                    "name": "Cliente: Lista de Clientes",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/clientes"
+                    }
+                },
+                {
+                    "name": "Cliente: Usuarios",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{base}}/usuarios"
+                    }
+                },
+                {
+                    "name": "Cliente: Crear Producto",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/productos",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"X\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Cliente: Aprobar Comprobante",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/comprobantes/3",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"accion\": \"aprobar\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Cliente: Restablecer la Base",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/restablecer"
+                    }
+                },
+                {
+                    "name": "Cerrar Sesión",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": "{{base}}/logout"
+                    }
+                },
+                {
+                    "name": "Sin Sesión: Crear Lookbook",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base}}/lookbooks",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"titulo\": \"X\",\n    \"fotos\": []\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

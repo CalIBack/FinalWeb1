@@ -1,0 +1,49 @@
+<section class="resultado">
+  <div class="caja">
+    @switch (resultado()) {
+      @case ('verificando') {
+        <span class="sello">MERCADO PAGO</span>
+        <h1>Verificando tu pago…</h1>
+        <p class="texto">Esperá un momento, lo estamos confirmando con Mercado Pago.</p>
+      }
+      @case ('aprobado') {
+        <span class="sello">PEDIDO #{{ pedidoId() }} // PAGADO</span>
+        <h1>Gracias por tu compra.</h1>
+        <p class="texto">Recibimos el pago. Ya empezamos a preparar tu pedido y te avisamos cada avance.</p>
+      }
+      @case ('pendiente') {
+        <span class="sello">PEDIDO #{{ pedidoId() }} // PAGO EN REVISIÓN</span>
+        <h1>Tu pago se está procesando.</h1>
+        <p class="texto">Mercado Pago todavía no lo acreditó. Apenas se apruebe, empezamos a prepararlo.</p>
+      }
+      @case ('rechazado') {
+        <span class="sello alerta">PEDIDO #{{ pedidoId() }} // PAGO RECHAZADO</span>
+        <h1>El pago no se aprobó.</h1>
+        <p class="texto">No se cobró nada. Tus prendas siguen reservadas: podés intentar con otro medio de pago.</p>
+        <button type="button" class="btn-principal" [disabled]="reintentando()" (click)="reintentar()">
+          {{ reintentando() ? 'Abriendo Mercado Pago…' : 'Intentar de nuevo' }}
+        </button>
+      }
+      @case ('sin_pago') {
+        <span class="sello">PEDIDO #{{ pedidoId() }} // PENDIENTE DE PAGO</span>
+        <h1>No completaste el pago.</h1>
+        <p class="texto">Tus prendas siguen reservadas por un tiempo. Podés pagarlo ahora o más tarde desde "Mis pedidos".</p>
+        <button type="button" class="btn-principal" [disabled]="reintentando()" (click)="reintentar()">
+          {{ reintentando() ? 'Abriendo Mercado Pago…' : 'Pagar ahora' }}
+        </button>
+      }
+      @case ('error') {
+        <span class="sello alerta">MERCADO PAGO</span>
+        <h1>Algo no salió bien.</h1>
+        <p class="texto">{{ mensajeError() }} Revisá el estado en "Mis pedidos" antes de volver a pagar.</p>
+      }
+    }
+
+    @if (resultado() !== 'verificando') {
+      <div class="acciones">
+        <a routerLink="/pedidos" [queryParams]="pedidoId() ? { pedido: pedidoId() } : {}" class="btn-secundario">Ver mi pedido</a>
+        <a routerLink="/productos" class="btn-texto">Seguir comprando</a>
+      </div>
+    }
+  </div>
+</section>

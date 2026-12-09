@@ -1,0 +1,62 @@
+<section class="catalog-container">
+
+  <header class="catalog-nav">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input maxlength="60"
+        type="text"
+        [(ngModel)]="busqueda"
+        placeholder="BUSCAR..."
+        aria-label="Buscar producto"
+      />
+    </div>
+
+    <div class="category-indicator">
+      <span>{{ categoriaActiva() }}</span>
+      @if (subcategoriaActiva() !== 'TODAS') {
+        <span> / {{ subcategoriaActiva() }}</span>
+      }
+    </div>
+
+    <button class="menu-toggle-btn" (click)="abrirCerrarMenu()" [class.active]="menuAbierto()">
+      <span class="btn-text">FILTRAR</span>
+      <div class="hamburger-icon">
+        <span></span>
+        <span></span>
+      </div>
+    </button>
+  </header>
+
+  <div class="categories-overlay" [class.open]="menuAbierto()">
+    <nav class="categories-list">
+      @for (categoria of categorias(); track categoria) {
+        <button [class.active]="categoria === categoriaActiva()" (click)="elegirCategoria(categoria)">
+          {{ categoria }}
+        </button>
+      }
+    </nav>
+  </div>
+
+  @if (subcategorias().length > 1) {
+    <nav class="subcategories-bar">
+      @for (subcategoria of subcategorias(); track subcategoria) {
+        <button [class.active]="subcategoria === subcategoriaActiva()" (click)="subcategoriaActiva.set(subcategoria)">
+          {{ subcategoria }}
+        </button>
+      }
+    </nav>
+  }
+
+  @if (productosFiltrados().length > 0) {
+    <main class="products-grid">
+      @for (producto of productosFiltrados(); track producto.id; let i = $index) {
+        <app-tarjeta-producto [producto]="producto" [compacta]="true" appAparecer [retraso]="(i % 5) * 70" />
+      }
+    </main>
+  } @else {
+    <div class="empty-state">
+      <p>NO HAY PRODUCTOS DISPONIBLES EN ESTA SELECCIÓN.</p>
+    </div>
+  }
+
+</section>

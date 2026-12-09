@@ -1,0 +1,138 @@
+<section class="editor">
+
+  <header class="editor-cabecera">
+    @if (enPanel) {
+      <a routerLink="/panel/lookbooks" class="volver">‹ Lookbooks</a>
+      <span class="sello">{{ id() ? 'EDITANDO' : 'NUEVO' }} // LOOKBOOK DE SOMOS GENTLEMAN</span>
+    } @else {
+      <a routerLink="/lookbooks" [queryParams]="{ vista: 'mios' }" class="volver">‹ Mis lookbooks</a>
+      <span class="sello">{{ id() ? 'EDITANDO' : 'NUEVO' }} // LOOKBOOK</span>
+    }
+    <input
+      class="titulo-input"
+      type="text"
+      maxlength="100"
+      placeholder="Ponele un título a tu look"
+      [ngModel]="titulo()"
+      (ngModelChange)="titulo.set($event)">
+  </header>
+
+  @if (cargando()) {
+    <p class="cargando">Cargando lookbook…</p>
+  } @else {
+    <div class="editor-cuerpo">
+
+      <div class="lienzo">
+        <div class="barra">
+          <span class="contador">{{ fotos().length }} / {{ maxFotos }} fotos</span>
+          <button type="button" class="btn-agregar" (click)="selector.click()" [disabled]="fotos().length >= maxFotos || subiendo() > 0">
+            {{ subiendo() > 0 ? 'Subiendo…' : '+ Agregar fotos' }}
+          </button>
+          <input #selector type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="subirFotos($event)">
+        </div>
+
+        @if (fotos().length) {
+          <app-lookbook-grid [fotos]="fotos()" [editable]="true" (quitar)="quitarFoto($event)" />
+        } @else {
+          <button type="button" class="vacio" (click)="selector.click()">
+            <span class="vacio-titulo">Agregá tus fotos</span>
+            <span class="vacio-texto">JPG, PNG o WEBP · hasta 15 MB cada una</span>
+          </button>
+        }
+      </div>
+
+      <aside class="panel">
+
+        <div class="bloque">
+          <span class="bloque-titulo">Visibilidad</span>
+          <div class="interruptor">
+            <button type="button" [class.activo]="!publico()" (click)="publico.set(false)">Privado</button>
+            <button type="button" [class.activo]="publico()" (click)="publico.set(true)">Público</button>
+          </div>
+          <p class="bloque-nota">
+            {{ publico()
+                ? 'Aparece en la galería de la comunidad.'
+                : 'Solo lo ven vos y las personas con quienes lo compartas.' }}
+          </p>
+        </div>
+
+        <div class="bloque">
+          <label class="bloque-titulo" for="descripcion">Descripción</label>
+          <textarea
+            id="descripcion"
+            maxlength="500"
+            rows="4"
+            placeholder="Contá la idea del look"
+            [ngModel]="descripcion()"
+            (ngModelChange)="descripcion.set($event)"></textarea>
+        </div>
+
+        <div class="acciones">
+          <button type="button" class="btn-guardar" [disabled]="!puedeGuardar()" (click)="guardar()">
+            {{ guardando() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Crear lookbook' }}
+          </button>
+
+          @if (!titulo().trim() || fotos().length === 0) {
+            <p class="bloque-nota">Necesitás un título y al menos una foto para guardar.</p>
+          }
+
+          @if (error()) { <p class="feedback error">{{ error() }}</p> }
+          @if (aviso()) { <p class="feedback ok">{{ aviso() }}</p> }
+
+          @if (id()) {
+            <div class="acciones-secundarias">
+              <a [routerLink]="['/lookbooks', id()]">Ver como queda</a>
+              <button type="button" class="link-peligro" (click)="eliminar()">Eliminar</button>
+            </div>
+          }
+        </div>
+
+        <div class="bloque compartir">
+          <span class="bloque-titulo">Compartir</span>
+
+          @if (!id()) {
+            <p class="bloque-nota">Guardá el lookbook para poder compartirlo con otros usuarios.</p>
+          } @else {
+            <input
+              type="search"
+              class="buscador"
+              maxlength="100"
+              placeholder="Buscar por nombre o email exacto"
+              [ngModel]="busqueda()"
+              (ngModelChange)="buscar($event)">
+
+            @if (resultadosFiltrados().length) {
+              <ul class="lista-usuarios resultados">
+                @for (u of resultadosFiltrados(); track u.id) {
+                  <li>
+                    <span class="avatar">{{ iniciales(u.nombre_completo) }}</span>
+                    <span class="nombre">{{ u.nombre_completo }}</span>
+                    <button type="button" class="btn-mini" (click)="compartirCon(u)">Compartir</button>
+                  </li>
+                }
+              </ul>
+            } @else if (busqueda().trim().length >= 2) {
+              <p class="bloque-nota">No encontramos usuarios con ese dato.</p>
+            }
+
+            @if (compartidos().length) {
+              <span class="subtitulo">Lo pueden ver</span>
+              <ul class="lista-usuarios">
+                @for (c of compartidos(); track c.id) {
+                  <li>
+                    <span class="avatar">{{ iniciales(c.nombre_completo) }}</span>
+                    <span class="nombre">{{ c.nombre_completo }}</span>
+                    <button type="button" class="btn-mini quitar" (click)="dejarDeCompartir(c)">Quitar</button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="bloque-nota">Todavía no lo compartiste con nadie.</p>
+            }
+          }
+        </div>
+
+      </aside>
+    </div>
+  }
+</section>

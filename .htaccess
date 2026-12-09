@@ -1,0 +1,19 @@
+RewriteEngine On
+Options -Indexes
+
+# Carpetas que no se abren desde el navegador
+RewriteRule ^(config|comprobantes|adicional|vendor)(/|$) - [F]
+
+# En uploads solo se sirven imágenes: nada de lo que suba un usuario se ejecuta
+RewriteRule ^uploads/(?!.+\.(jpe?g|png|webp)$) - [F,NC]
+
+# La API: todo lo que llega a backend/ lo atiende api.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^backend/(.*)$ backend/api.php?accion=$1 [L,QSA]
+
+# Angular, una dirección como /productos/5 no es un archivo, se atiende con index.html y Angular muestra la página
+# La última condición evita un bucle si index.html no está, como en la PC donde Angular corre con ng serve
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !index\.html$
+RewriteRule ^ index.html [L]

@@ -1,0 +1,72 @@
+<div class="fondo" [class.visible]="carrito.panelAbierto()" (click)="cerrar()"></div>
+
+<aside
+  class="panel"
+  [class.abierto]="carrito.panelAbierto()"
+  role="dialog"
+  aria-label="Carrito de compras"
+  [attr.aria-hidden]="!carrito.panelAbierto()">
+
+  <header class="panel-cabecera">
+    <h2>Tu carrito</h2>
+    @if (carrito.cantidadTotal() > 0) {
+      <span class="contador">{{ carrito.cantidadTotal() }} {{ carrito.cantidadTotal() === 1 ? 'prenda' : 'prendas' }}</span>
+    }
+    <button type="button" class="cerrar" aria-label="Cerrar carrito" (click)="cerrar()">×</button>
+  </header>
+
+  @if (carrito.items().length === 0) {
+    <div class="vacio">
+      <p class="vacio-titulo">Todavía no elegiste nada.</p>
+      <a routerLink="/productos" class="btn-secundario">Ver productos</a>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (item of carrito.items(); track item.stockId) {
+        <li class="item">
+          <a class="item-foto" [routerLink]="['/productos', item.productoId]">
+            <img [src]="item.imagen" [alt]="item.nombre">
+          </a>
+
+          <div class="item-info">
+            <a class="item-nombre" [routerLink]="['/productos', item.productoId]">{{ item.nombre }}</a>
+            @if (item.talle && item.talle !== 'Único') {
+              <span class="item-talle">Talle {{ item.talle }}</span>
+            }
+
+            <div class="item-fila">
+              <div class="cantidad">
+                <button type="button" aria-label="Restar una unidad"
+                  (click)="carrito.cambiarCantidad(item.stockId, item.cantidad - 1)">−</button>
+                <span>{{ item.cantidad }}</span>
+                <button type="button" aria-label="Sumar una unidad"
+                  [disabled]="item.cantidad >= item.stockMax"
+                  (click)="carrito.cambiarCantidad(item.stockId, item.cantidad + 1)">+</button>
+              </div>
+              <span class="item-precio">{{ precio(item.precio * item.cantidad) }}</span>
+            </div>
+
+            <button type="button" class="quitar" (click)="carrito.quitar(item.stockId)">Quitar</button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <footer class="panel-pie">
+      @if (carrito.ahorro() > 0) {
+        <div class="linea ahorro">
+          <span>Ahorrás</span>
+          <span>{{ precio(carrito.ahorro()) }}</span>
+        </div>
+      }
+      <div class="linea subtotal">
+        <span>Subtotal</span>
+        <span>{{ precio(carrito.subtotal()) }}</span>
+      </div>
+      <p class="nota">El envío se coordina al confirmar el pedido.</p>
+
+      <a routerLink="/carrito" class="btn-principal">Finalizar compra</a>
+      <button type="button" class="btn-texto" (click)="cerrar()">Seguir comprando</button>
+    </footer>
+  }
+</aside>

@@ -1,0 +1,152 @@
+@if (cargando()) {
+  <div class="detail-state">
+    <p>Cargando pieza...</p>
+  </div>
+} @else if (error()) {
+  <div class="detail-state">
+    <p>{{ error() }}</p>
+    <a routerLink="/productos" class="back-link">‹ Volver al catálogo</a>
+  </div>
+} @else if (producto(); as producto) {
+<section class="detail-container">
+
+  <a routerLink="/productos" class="back-link">‹ Volver al catálogo</a>
+
+  <div class="detail-main">
+
+    <div class="gallery" appAparecer="fundido">
+      <div class="main-image">
+        <img [src]="fotoGrande()" [alt]="producto.nombre" loading="eager"
+          (load)="fundirFoto($event)">
+        @if (tieneDescuento()) {
+          <span class="sale-badge">{{ etiqueta() }}</span>
+        }
+      </div>
+
+      @if (fotos().length > 1) {
+        <div class="thumbs">
+          @for (foto of fotos(); track foto; let i = $index) {
+            <button
+              class="thumb"
+              [class.active]="i === fotoActiva()"
+              (click)="fotoActiva.set(i)"
+              [attr.aria-label]="'Ver imagen ' + (i + 1)">
+              <img [src]="urlDeFoto(foto)" [alt]="producto.nombre + ' vista ' + (i + 1)">
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="purchase" appAparecer [retraso]="120">
+
+      <div class="purchase-top">
+        <div class="purchase-izquierda">
+          <header class="purchase-header">
+            <span class="spec-tag">REF: {{ referencia(producto) }}</span>
+            <h1 class="product-title">{{ producto.nombre }}</h1>
+            <p class="product-subtitle">
+              {{ producto.categoria }}@if (producto.subcategoria) {<span> — {{ producto.subcategoria }}</span>}
+            </p>
+          </header>
+
+          <div class="price-block">
+            @if (tieneDescuento()) {
+              <span class="price-old">{{ precio(producto.precio) }}</span>
+            }
+            <span class="price-final">{{ precio(precioFinal()) }}</span>
+          </div>
+
+          <hr class="divider">
+
+          @if (otrosColores().length > 1) {
+            <div class="selector-group">
+              <span class="selector-label">Color</span>
+              <div class="color-list">
+                @for (color of otrosColores(); track color.id) {
+                  <a
+                    [routerLink]="['/productos', color.id]"
+                    class="color-swatch"
+                    [class.active]="color.id === producto.id"
+                    [title]="color.detalle || color.nombre">
+                    <img [src]="fotoPortada(color)" [alt]="color.detalle || color.nombre">
+                  </a>
+                }
+              </div>
+            </div>
+          }
+
+          @if (mostrarTalles()) {
+            <div class="selector-group">
+              <span class="selector-label">Talle</span>
+              <div class="talles-list">
+                @for (talle of talles(); track talle.id) {
+                  <button
+                    class="talle-btn"
+                    [class.active]="talleElegido()?.id === talle.id"
+                    [disabled]="talle.stock < 1"
+                    (click)="elegirTalle(talle)">
+                    {{ talle.talle }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @if (hayStock() && stockDisponible() > 0 && stockDisponible() <= 3) {
+            <p class="stock-note">Últimas {{ stockDisponible() }} unidades.</p>
+          }
+          @if (!hayStock()) {
+            <p class="stock-note sin-stock">Sin stock disponible por el momento.</p>
+          }
+        </div>
+
+      </div>
+
+      <div class="buy-row">
+        <div class="qty-selector">
+          <button (click)="cambiarCantidad(-1)" [disabled]="cantidad() <= 1" aria-label="Restar">−</button>
+          <span class="qty-value">{{ cantidad() }}</span>
+          <button (click)="cambiarCantidad(1)" [disabled]="cantidad() >= stockDisponible()" aria-label="Sumar">+</button>
+        </div>
+
+        <button class="btn-add" [disabled]="!puedeComprar()" (click)="agregarAlCarrito()">
+          {{ hayStock() ? 'Agregar al carro' : 'Sin stock' }}
+        </button>
+      </div>
+
+      @if (mensajeCarrito()) {
+        <p class="carro-feedback">{{ mensajeCarrito() }}</p>
+      }
+
+      <section class="info-section">
+        <div class="info-block">
+          <h3 class="info-heading">Descripción</h3>
+          <p class="info-text">{{ producto.descripcion }}</p>
+          <ul class="info-meta">
+            <li><span>Modelo</span> {{ producto.modelo | titlecase }}</li>
+            @if (producto.detalle) {
+              <li><span>Detalle</span> {{ producto.detalle | titlecase }}</li>
+            }
+            @if (mostrarTalles()) {
+              <li><span>Talles</span> {{ talles().length }} disponibles</li>
+            }
+          </ul>
+          <p class="info-note">¿Dudas sobre el calce? Escribinos por WhatsApp.</p>
+        </div>
+
+        <div class="info-block">
+          <h3 class="info-heading">Métodos de pago</h3>
+          <ul class="info-meta">
+            <li><span>Mercado Pago</span> Tarjeta de crédito, débito o dinero en cuenta</li>
+            <li><span>Transferencia</span> Subís el comprobante y lo verificamos</li>
+          </ul>
+          <p class="info-note">Envíos a todo el país o retiro sin costo en el local.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+</section>
+}

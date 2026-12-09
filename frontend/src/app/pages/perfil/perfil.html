@@ -1,0 +1,127 @@
+<section class="perfil">
+
+  @if (cargando()) {
+    <p class="mensaje">Cargando tu perfil…</p>
+  } @else if (errorCarga()) {
+    <p class="mensaje error">{{ errorCarga() }}</p>
+  } @else if (perfil(); as p) {
+    <header class="cabecera">
+      <div class="avatar-zona">
+        <div class="avatar" [class.subiendo]="estado('foto').guardando">
+          @if (p.foto_perfil) {
+            <img [src]="urlFoto()" alt="Tu foto de perfil">
+          } @else {
+            <span class="iniciales">{{ iniciales() }}</span>
+          }
+        </div>
+        <div class="avatar-acciones">
+          <button type="button" class="link" [disabled]="estado('foto').guardando" (click)="selectorFoto.click()">
+            {{ estado('foto').guardando ? 'Subiendo…' : (p.foto_perfil ? 'Cambiar foto' : 'Agregar foto') }}
+          </button>
+          @if (p.foto_perfil && !estado('foto').guardando) {
+            <button type="button" class="link tenue" (click)="quitarFoto()">Quitar</button>
+          }
+          <input #selectorFoto type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="alElegirFoto($event)">
+        </div>
+        @if (estado('foto').error) { <p class="feedback error">{{ estado('foto').error }}</p> }
+      </div>
+
+      <div class="identidad">
+        <span class="sello">MI CUENTA{{ miembroDesde() ? ' // DESDE ' + miembroDesde() : '' }}</span>
+        <h1>{{ p.nombre_completo }}</h1>
+        <p class="email">{{ p.email }}</p>
+        <nav class="accesos">
+          <a routerLink="/pedidos">Mis pedidos</a>
+          <a routerLink="/lookbooks" [queryParams]="{ vista: 'mios' }">Mis lookbooks</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="bloques">
+
+      <section class="bloque">
+        <h2>Datos personales</h2>
+        <div class="campos">
+          <div class="campo">
+            <label for="p-nombre">Nombre y apellido</label>
+            <input id="p-nombre" type="text" maxlength="100" autocomplete="name"
+              [(ngModel)]="nombre">
+          </div>
+          <div class="campo">
+            <label for="p-tel">Teléfono</label>
+            <input id="p-tel" type="tel" maxlength="30" autocomplete="tel" placeholder="11 2233 4455"
+              [(ngModel)]="telefono">
+          </div>
+        </div>
+        <p class="ayuda">El teléfono lo usamos para coordinar las entregas.</p>
+        <div class="acciones">
+          <button type="button" class="btn" [disabled]="!datosCambiados() || estado('datos').guardando" (click)="guardarDatos()">
+            {{ estado('datos').guardando ? 'Guardando…' : 'Guardar' }}
+          </button>
+          @if (estado('datos').ok) { <span class="feedback ok">{{ estado('datos').ok }}</span> }
+          @if (estado('datos').error) { <span class="feedback error">{{ estado('datos').error }}</span> }
+        </div>
+      </section>
+
+      <section class="bloque bloque-password">
+        <h2>Contraseña</h2>
+        <div class="campos">
+          <div class="campo ancho">
+            <label for="p-pass-actual">Contraseña actual</label>
+            <input id="p-pass-actual" type="password" maxlength="72" autocomplete="current-password"
+              [(ngModel)]="passwordActual">
+          </div>
+          <div class="campo">
+            <label for="p-pass-nueva">Contraseña nueva</label>
+            <input id="p-pass-nueva" type="password" maxlength="72" autocomplete="new-password" placeholder="Mínimo 6 caracteres"
+              [(ngModel)]="passwordNueva">
+          </div>
+          <div class="campo">
+            <label for="p-pass-rep">Repetir contraseña nueva</label>
+            <input id="p-pass-rep" type="password" maxlength="72" autocomplete="new-password"
+              [(ngModel)]="passwordRepetida">
+          </div>
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn"
+            [disabled]="!passwordActual() || !passwordNueva() || estado('password').guardando"
+            (click)="cambiarPassword()">
+            {{ estado('password').guardando ? 'Guardando…' : 'Cambiar contraseña' }}
+          </button>
+          @if (estado('password').ok) { <span class="feedback ok">{{ estado('password').ok }}</span> }
+          @if (estado('password').error) { <span class="feedback error">{{ estado('password').error }}</span> }
+        </div>
+      </section>
+
+      <section class="bloque peligro">
+        <h2>Eliminar cuenta</h2>
+        <p class="ayuda">
+          Se borran tus lookbooks. Si hiciste compras, la cuenta no se puede eliminar desde acá:
+          los pedidos son registros de venta. En ese caso escribinos y la damos de baja.
+        </p>
+
+        @if (!confirmandoEliminar()) {
+          <div class="acciones">
+            <button type="button" class="btn btn-peligro" (click)="confirmandoEliminar.set(true)">Eliminar mi cuenta</button>
+          </div>
+        } @else {
+          <div class="campos">
+            <div class="campo">
+              <label for="p-pass-eliminar">Tu contraseña, para confirmar</label>
+              <input id="p-pass-eliminar" type="password" maxlength="72" autocomplete="current-password"
+                [(ngModel)]="passwordEliminar">
+            </div>
+          </div>
+          <div class="acciones">
+            <button type="button" class="btn btn-peligro" [disabled]="estado('cuenta').guardando" (click)="eliminarCuenta()">
+              {{ estado('cuenta').guardando ? 'Eliminando…' : 'Eliminar definitivamente' }}
+            </button>
+            <button type="button" class="link tenue" (click)="confirmandoEliminar.set(false); passwordEliminar.set('')">Cancelar</button>
+            @if (estado('cuenta').error) { <span class="feedback error">{{ estado('cuenta').error }}</span> }
+          </div>
+        }
+      </section>
+
+    </div>
+  }
+</section>

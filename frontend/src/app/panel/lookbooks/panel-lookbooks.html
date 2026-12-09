@@ -1,0 +1,90 @@
+<div class="p-pagina">
+  <header class="p-cabecera">
+    <div>
+      <h1>Lookbooks</h1>
+      <p class="p-bajada">Inspiración de la casa y de la comunidad.</p>
+    </div>
+    <a routerLink="/panel/lookbooks/nuevo" class="p-btn">+ Nuevo lookbook</a>
+  </header>
+
+  <nav class="p-tabs">
+    <button type="button" [class.activa]="pestania() === 'marca'" (click)="pestania.set('marca')">
+      De Somos Gentleman <span class="cuenta">{{ propios().length }}</span>
+    </button>
+    <button type="button" [class.activa]="pestania() === 'comunidad'" (click)="pestania.set('comunidad')">
+      De la comunidad <span class="cuenta">{{ comunidad().length }}</span>
+    </button>
+  </nav>
+
+  @if (aviso(); as a) {
+    <p class="p-aviso" [class.error]="a.error">{{ a.texto }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando lookbooks…</p>
+  } @else if (pestania() === 'marca') {
+    <p class="p-nota intro">Se publican firmados por <strong>Somos Gentleman</strong>, sin tu nombre.</p>
+    @if (propios().length === 0) {
+      <p class="p-vacio">Todavía no hay lookbooks de la casa. <a routerLink="/panel/lookbooks/nuevo">Crear el primero</a></p>
+    } @else {
+      <div class="tarjetas">
+        @for (lb of propios(); track lb.id) {
+          <article class="tarjeta">
+            <a class="foto" [routerLink]="['/panel/lookbooks', lb.id, 'editar']">
+              <img [src]="urlDeFoto(lb.imagen_inspiracion)" [alt]="lb.titulo" loading="lazy">
+            </a>
+            <div class="info">
+              <h2>{{ lb.titulo }}</h2>
+              <p class="meta">
+                @if (lb.publico) { <span class="p-chip ok">En la galería</span> } @else { <span class="p-chip tenue punteado">Privado</span> }
+                <span class="p-sub">{{ lb.fotos.length }} fotos · {{ fechaCorta(lb.fecha_actualizacion) }}</span>
+              </p>
+              <div class="p-botones">
+                <a class="p-btn chico" [routerLink]="['/panel/lookbooks', lb.id, 'editar']">Editar</a>
+                <button type="button" class="p-btn-linea chico" [disabled]="procesando() === lb.id" (click)="publicar(lb, !lb.publico)">
+                  {{ lb.publico ? 'Ocultar' : 'Publicar' }}
+                </button>
+                <a class="p-btn-texto" [routerLink]="['/lookbooks', lb.id]" target="_blank">Ver</a>
+                <button type="button" class="p-btn-texto peligro" [disabled]="procesando() === lb.id" (click)="eliminar(lb, false)">Eliminar</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <p class="p-nota intro">
+      Solo aparecen los lookbooks públicos o compartidos. Los privados de cada cliente no se ven desde el panel.
+      Se pueden ocultar de la galería o eliminar si no respetan las normas; su contenido no se edita.
+    </p>
+    @if (comunidad().length === 0) {
+      <p class="p-vacio">No hay lookbooks públicos ni compartidos de clientes.</p>
+    } @else {
+      <div class="tarjetas">
+        @for (lb of comunidad(); track lb.id) {
+          <article class="tarjeta">
+            <a class="foto" [routerLink]="['/lookbooks', lb.id]" target="_blank">
+              <img [src]="urlDeFoto(lb.imagen_inspiracion)" [alt]="lb.titulo" loading="lazy">
+            </a>
+            <div class="info">
+              <h2>{{ lb.titulo }}</h2>
+              <p class="autor">de <a [routerLink]="['/panel/clientes', lb.usuario_creador_id]">{{ lb.autor_nombre }}</a></p>
+              <p class="meta">
+                @if (lb.publico) { <span class="p-chip ok">En la galería</span> }
+                @if (lb.veces_compartido) { <span class="p-chip oro">Compartido con {{ lb.veces_compartido }}</span> }
+                <span class="p-sub">{{ fechaCorta(lb.fecha_actualizacion) }}</span>
+              </p>
+              <div class="p-botones">
+                <a class="p-btn-linea chico" [routerLink]="['/lookbooks', lb.id]" target="_blank">Ver</a>
+                @if (lb.publico) {
+                  <button type="button" class="p-btn-linea chico" [disabled]="procesando() === lb.id" (click)="publicar(lb, false)">Ocultar de la galería</button>
+                }
+                <button type="button" class="p-btn-texto peligro" [disabled]="procesando() === lb.id" (click)="eliminar(lb, true)">Eliminar</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</div>

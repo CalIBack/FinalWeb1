@@ -1,0 +1,23 @@
+<a [routerLink]="['/productos', producto().id]" class="card-link">
+  <article class="product-card">
+    <div class="card-image-wrapper">
+      <img [src]="foto()" [alt]="producto().nombre"
+        [class.cargada]="fotoCargada()" (load)="fotoCargada.set(true)" (error)="fotoCargada.set(true)">
+      @if (etiqueta()) {
+        <span class="sale-badge">{{ etiqueta() }}</span>
+      }
+    </div>
+    <div class="card-info">
+      <h3 class="product-name">{{ producto().nombre }}</h3>
+      <div class="price-block">
+        @if (esGrupo()) {
+          <span class="desde-label">Desde</span>
+        }
+        @if (precioTachado() !== null) {
+          <p class="product-price-old">{{ precio(precioTachado()!) }}</p>
+        }
+        <p class="product-price">{{ precio(precioFinal()) }}</p>
+      </div>
+    </div>
+  </article>
+</a>

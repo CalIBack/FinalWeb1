@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /panel
+Disallow: /carrito
+Disallow: /pedidos
+Disallow: /perfil
+Disallow: /citas
+Disallow: /pago
+Disallow: /login

@@ -1,0 +1,20 @@
+.fila-cliente {
+  grid-template-columns: 34px minmax(0, 2fr) 150px 80px 120px 80px 110px;
+}
+
+.cuenta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.estados { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+
+.desde { font-size: 0.76rem; color: var(--p-tenue); }
+
+@media (max-width: 900px) {
+  .fila-cliente { grid-template-columns: 34px minmax(0, 1fr) 110px 70px; }
+  .fila-cliente > :nth-child(5), .fila-cliente > :nth-child(6), .fila-cliente > :nth-child(7) { display: none; }
+}
+
+@media (max-width: 520px) {
+  .fila-cliente { grid-template-columns: 34px minmax(0, 1fr) 90px; }
+  .fila-cliente > :nth-child(4) { display: none; }
+  .p-lista-cabecera.fila-cliente { display: none; }
+}

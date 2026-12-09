@@ -1,0 +1,7 @@
+{
+  "/assets/images/productos": {
+    "target": "http://localhost/FinalWeb1/frontend/public",
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

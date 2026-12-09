@@ -1,0 +1,178 @@
+<div class="p-pagina">
+  <header class="p-cabecera">
+    <div>
+      <h1>Pedidos</h1>
+      <p class="p-bajada">Del pago a la entrega, paso por paso.</p>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando pedidos…</p>
+  } @else if (errorCarga()) {
+    <p class="p-aviso error">{{ errorCarga() }}</p>
+  } @else {
+    <nav class="p-tabs">
+      @for (t of pestanias; track t.clave) {
+        <button type="button" [class.activa]="pestania() === t.clave && !buscar()" (click)="cambiarPestania(t.clave)">
+          {{ t.nombre }} <span class="cuenta" [class.urgente]="urgente(t)">{{ cuenta(t.clave) }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="p-herramientas">
+      <div class="p-buscador">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Buscar por número, cliente o email" [(ngModel)]="buscar">
+      </div>
+    </div>
+
+    @if (aviso(); as a) {
+      <p class="p-aviso" [class.error]="a.error">{{ a.texto }}</p>
+    }
+
+    @if (visibles().length === 0) {
+      <p class="p-vacio">{{ buscar() ? 'Ningún pedido coincide con la búsqueda.' : 'No hay pedidos en esta etapa.' }}</p>
+    } @else {
+      <div class="p-lista">
+        <div class="p-lista-cabecera fila-pedido">
+          <span>Pedido</span><span>Cliente</span><span>Prendas</span><span>Entrega</span><span>Pago</span><span>Estado</span><span class="p-num">Total</span>
+        </div>
+
+        @for (p of visibles(); track p.id) {
+          <div class="p-fila clic fila-pedido" [class.abierta]="abierto() === p.id" (click)="abrir(p)">
+            <span>
+              <strong class="numero">#{{ p.id }}</strong>
+              <span class="p-sub">{{ fechaCorta(p.fecha_pedido) }}</span>
+            </span>
+            <span class="recortar">
+              {{ p.cliente_nombre }}
+              <span class="p-sub">{{ p.cliente_email }}</span>
+            </span>
+            <span class="recortar">
+              {{ unidades(p) }} · {{ p.detalles }}
+            </span>
+            <span>{{ p.metodo_entrega === 'retiro' ? 'Retiro' : 'Envío' }}</span>
+            <span>{{ p.metodo_pago === 'transferencia' ? 'Transferencia' : 'Mercado Pago' }}</span>
+            <span><span class="p-chip" [class]="'p-chip ' + claseEstado(p)">{{ nombreEstado(p) }}</span></span>
+            <span class="p-num total">{{ precio(p.total) }}</span>
+          </div>
+
+          @if (abierto() === p.id) {
+            <section class="detalle">
+
+              @if (etapaActual(p) >= 0) {
+                <ol class="seguimiento">
+                  @for (e of etapas(p); track e.estado; let i = $index) {
+                    <li [class.hecha]="i < etapaActual(p)" [class.actual]="i === etapaActual(p)">
+                      <span class="punto"></span><span>{{ e.nombre }}</span>
+                    </li>
+                  }
+                </ol>
+              }
+
+              <div class="detalle-cuerpo">
+                <div class="bloque">
+                  <h3 class="p-seccion-titulo">Prendas</h3>
+                  <ul class="items">
+                    @for (i of p.items; track i.stock_id) {
+                      <li>
+                        <img [src]="i.imagen" [alt]="i.nombre">
+                        <div>
+                          <a [routerLink]="['/panel/productos', i.producto_id]">{{ i.nombre }}</a>
+                          <span class="p-sub">{{ i.talle !== 'Único' ? 'Talle ' + i.talle + ' · ' : '' }}{{ i.cantidad }} u. · {{ precio(i.precio_unitario) }} c/u (hoy)</span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                  <p class="totales">
+                    <strong>{{ precio(p.total) }}</strong>
+                  </p>
+                </div>
+
+                <div class="bloque">
+                  <h3 class="p-seccion-titulo">{{ p.metodo_entrega === 'retiro' ? 'Retiro en el local' : 'Envío a domicilio' }}</h3>
+                  <p class="dato">{{ p.nombre_destinatario }} · <a [href]="'tel:' + p.telefono_contacto">{{ p.telefono_contacto }}</a></p>
+                  @if (p.metodo_entrega === 'envio') {
+                    <p class="dato">{{ p.direccion }}</p>
+                    <p class="dato">{{ p.ciudad }}, {{ p.provincia }} ({{ p.codigo_postal }})</p>
+                  }
+                  @if (p.notas_entrega) { <p class="dato notas">“{{ p.notas_entrega }}”</p> }
+                  @if (p.envio_costo) { <p class="dato">Envío cobrado: {{ precio(p.envio_costo) }}</p> }
+                  <h3 class="p-seccion-titulo cliente-titulo">Cliente</h3>
+                  <p class="dato"><a [routerLink]="['/panel/clientes', p.usuario_id]">{{ p.cliente_nombre }}</a></p>
+                  <p class="dato"><a [href]="'mailto:' + p.cliente_email">{{ p.cliente_email }}</a></p>
+                </div>
+
+                <div class="bloque">
+                  <h3 class="p-seccion-titulo">Pago · {{ p.metodo_pago === 'transferencia' ? 'Transferencia' : 'Mercado Pago' }}</h3>
+
+                  @if (p.mp_orden_id) { <p class="dato">Orden de Mercado Pago: {{ p.mp_orden_id }}</p> }
+                  @if (p.observacion_pago) { <p class="observacion">{{ p.observacion_pago }}</p> }
+
+                  @if (p.tiene_comprobante) {
+                    @let a = archivo(p.id);
+                    <div class="comprobante">
+                      @if (!a) {
+                        <span class="p-nota">Cargando comprobante…</span>
+                      } @else if (a === 'error') {
+                        <span class="p-nota">No se pudo abrir el comprobante.</span>
+                      } @else {
+                        <button type="button" class="comprobante-img" title="Ver en tamaño completo" (click)="abrirArchivo(p.id)">
+                          <img [src]="a.url" [alt]="'Comprobante del pedido ' + p.id">
+                        </button>
+                      }
+                    </div>
+
+                    @if (p.estado === 'pendiente') {
+                      <p class="p-nota">Tiene que haber entrado <strong>{{ precio(p.total) }}</strong> con el concepto "Pedido #{{ p.id }}".</p>
+                      @if (rechazando() === p.id) {
+                        <div class="rechazo">
+                          <div class="motivos">
+                            @for (m of motivos; track m) {
+                              <button type="button" [class.activo]="motivo() === m" (click)="motivo.set(m)">{{ m }}</button>
+                            }
+                          </div>
+                          <div class="p-campo">
+                            <label [for]="'motivo-' + p.id">Motivo (lo ve el cliente)</label>
+                            <textarea [id]="'motivo-' + p.id" rows="2" maxlength="255" [(ngModel)]="motivo"></textarea>
+                          </div>
+                          <div class="p-botones">
+                            <button type="button" class="p-btn-peligro chico" [disabled]="procesando() === p.id" (click)="rechazar(p)">Rechazar comprobante</button>
+                            <button type="button" class="p-btn-texto" (click)="rechazando.set(null)">Volver</button>
+                          </div>
+                        </div>
+                      } @else {
+                        <div class="p-botones">
+                          <button type="button" class="p-btn chico" [disabled]="procesando() === p.id" (click)="aprobar(p)">Aprobar pago</button>
+                          <button type="button" class="p-btn-linea chico" [disabled]="procesando() === p.id" (click)="empezarRechazo(p)">Rechazar</button>
+                        </div>
+                      }
+                    }
+                  } @else if (p.estado === 'pendiente') {
+                    <p class="p-nota">
+                      {{ p.metodo_pago === 'transferencia' ? 'El cliente todavía no subió el comprobante.' : 'Mercado Pago todavía no confirmó el pago.' }}
+                    </p>
+                  } @else if (p.estado !== 'cancelado') {
+                    <p class="dato ok">Cobrado.</p>
+                  }
+                </div>
+              </div>
+
+              <footer class="acciones">
+                @if (siguiente(p); as paso) {
+                  <button type="button" class="p-btn" [disabled]="procesando() === p.id" (click)="avanzar(p)">{{ paso.texto }}</button>
+                }
+                @if (p.estado === 'pendiente' && !p.tiene_comprobante) {
+                  <button type="button" class="p-btn-linea" [disabled]="procesando() === p.id" (click)="marcarPagado(p)">Marcar pagado a mano</button>
+                }
+                @if (!['cancelado', 'entregado'].includes(p.estado)) {
+                  <button type="button" class="p-btn-texto peligro empujar" [disabled]="procesando() === p.id" (click)="cancelar(p)">Cancelar pedido</button>
+                }
+              </footer>
+            </section>
+          }
+        }
+      </div>
+    }
+  }
+</div>

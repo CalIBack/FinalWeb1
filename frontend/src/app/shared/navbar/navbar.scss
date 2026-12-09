@@ -1,0 +1,322 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 1000;
+  // No participa del fundido entre páginas: queda fija mientras cambia el contenido
+  view-transition-name: navbar;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+
+  &.desplazada {
+    border-bottom-color: rgba(var(--color-acento-rgb), 0.25);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+ 
+  .navbar-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+ 
+  .logo { justify-self: start; }
+  .nav-links { justify-self: center; }
+  .nav-actions { justify-self: end; }
+}
+
+.logo {
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+.logo-text {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-main);
+  line-height: 1;
+
+  .somos {
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    margin-bottom: 2px;
+  }
+
+  .gentleman {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  .reg {
+    font-size: 0.5rem;
+    position: absolute;
+    top: 2px;
+    right: -10px;
+  }
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+
+  a {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    color: var(--color-white);
+    transition: color 0.3s ease;
+    position: relative;
+
+    // Hilo dorado que se cose desde el centro
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--color-acento);
+      transform: scaleX(0);
+      transition: transform 0.45s var(--ease-sastre);
+    }
+
+    &:hover, &.active {
+      color: var(--color-acento);
+    }
+
+    &:hover::after, &.active::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+.nav-actions {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+
+  .action-btn {
+    background: none;
+    border: none;
+    color: var(--color-white);
+    cursor: pointer;
+    transition: color 0.3s ease;
+    display: flex;
+    align-items: center;
+
+    &:hover {
+      color: var(--color-acento);
+    }
+  }
+}
+
+.user-menu-container {
+  position: relative;
+  
+  &:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: -10px;
+  background-color: var(--color-black);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-width: 180px;
+  padding: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+
+  a {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-white);
+    transition: background-color 0.3s ease, color 0.3s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--color-acento);
+    }
+
+    &.panel-link {
+      color: var(--color-acento);
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+    }
+
+    &.logout {
+      color: var(--color-silver);
+      &:hover {
+        color: var(--color-magenta);
+      }
+    }
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 0.5rem 0;
+  }
+
+  .dropdown-user {
+    padding: 0.7rem 1.5rem 0.2rem 1.5rem;
+    font-family: var(--font-main);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--color-acento);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  a.logout {
+    cursor: pointer;
+  }
+}
+
+.action-btn.logueado {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--color-acento);
+  }
+}
+
+.action-btn .avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(var(--color-acento-rgb), 0.6);
+}
+
+.cart-btn {
+  position: relative;
+
+  .cart-badge {
+    animation: latido-carrito 0.5s var(--ease-sastre);
+    position: absolute;
+    top: -7px;
+    right: -9px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background-color: var(--color-acento);
+    color: var(--color-black);
+    font-family: var(--font-main);
+    font-size: 0.6rem;
+    font-weight: bold;
+    line-height: 17px;
+    text-align: center;
+  }
+}
+
+// En pantallas chicas los links pasan a un menú desplegable
+.menu-btn {
+  display: none !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 22px;
+  height: 20px;
+
+  span {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  &.abierto span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  &.abierto span:nth-child(2) { opacity: 0; }
+  &.abierto span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+}
+
+@media (max-width: 860px) {
+  .navbar .navbar-container {
+    grid-template-columns: 1fr auto;
+    padding: 0.9rem 1.2rem;
+  }
+
+  .menu-btn { display: flex !important; }
+
+  // '.navbar' adelante para ganarle al justify-self de arriba
+  .navbar .nav-links {
+    justify-self: stretch;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    background-color: var(--color-black);
+    border-bottom: 1px solid rgba(var(--color-acento-rgb), 0.25);
+    max-height: 0;
+    overflow: hidden;
+    // Con visibility, cerrado no se alcanza con Tab
+    visibility: hidden;
+    transition: max-height 0.3s ease, visibility 0.3s;
+
+    &.abierto { max-height: 320px; visibility: visible; }
+
+    a {
+      padding: 1.1rem 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+      &::after { display: none; }
+    }
+
+    &.abierto a {
+      animation: entra-menu 0.45s var(--ease-sastre) both;
+
+      &:nth-child(2) { animation-delay: 0.06s; }
+      &:nth-child(3) { animation-delay: 0.12s; }
+    }
+  }
+
+  .nav-actions { gap: 1.2rem; }
+}
+
+@keyframes latido-carrito {
+  0% { transform: scale(0.4); }
+  55% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes entra-menu {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}

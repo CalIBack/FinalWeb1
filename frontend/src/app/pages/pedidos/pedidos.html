@@ -1,0 +1,135 @@
+<section class="pedidos">
+
+  <header class="cabecera">
+    <h1>Mis pedidos</h1>
+    <p class="bajada">Todo lo que elegiste, en un solo lugar.</p>
+  </header>
+
+  @if (cargando()) {
+    <p class="mensaje">Cargando tus pedidos…</p>
+  } @else if (errorCarga()) {
+    <p class="mensaje error">{{ errorCarga() }}</p>
+  } @else if (pedidos().length === 0) {
+    <div class="vacio">
+      <p>Todavía no hiciste ningún pedido.</p>
+      <a routerLink="/productos" class="btn">Ver productos</a>
+    </div>
+  } @else {
+
+    <nav class="pestanias">
+      <button type="button" [class.activa]="pestania() === 'curso'" (click)="pestania.set('curso')">
+        En curso <span class="cuenta">{{ enCurso().length }}</span>
+      </button>
+      <button type="button" [class.activa]="pestania() === 'finalizados'" (click)="pestania.set('finalizados')">
+        Finalizados <span class="cuenta">{{ finalizados().length }}</span>
+      </button>
+    </nav>
+
+    @if (visibles().length === 0) {
+      <p class="mensaje">
+        {{ pestania() === 'finalizados' ? 'Todavía no tenés pedidos finalizados.' : 'No tenés pedidos en curso.' }}
+      </p>
+    }
+
+    <div class="lista">
+      @for (pedido of visibles(); track pedido.id) {
+        <article class="pedido" [id]="'pedido-' + pedido.id" [class.cerrado]="pedido.estado === 'cancelado'">
+
+          <header class="pedido-cabecera">
+            <div>
+              <h2>Pedido #{{ pedido.id }}</h2>
+              <span class="pedido-fecha">{{ fecha(pedido.fecha_pedido) }} · {{ unidades(pedido) }} {{ unidades(pedido) === 1 ? 'prenda' : 'prendas' }}</span>
+            </div>
+            <div class="pedido-etiquetas">
+              <span class="etiqueta">{{ pedido.metodo_pago === 'transferencia' ? 'Transferencia' : 'Mercado Pago' }}</span>
+              <span class="estado" [attr.data-estado]="pedido.estado" [class.revision]="pedido.estado === 'pendiente' && pedido.tiene_comprobante">{{ nombreEstado(pedido) }}</span>
+            </div>
+            <span class="pedido-total">{{ precio(pedido.total) }}</span>
+          </header>
+
+          @if (aviso()?.pedidoId === pedido.id) {
+            <p class="aviso">{{ aviso()!.texto }}</p>
+          }
+
+          @if (etapaActual(pedido) >= 0) {
+            <ol class="seguimiento">
+              @for (etapa of etapas(pedido); track etapa.estado; let i = $index) {
+                <li [class.hecha]="i < etapaActual(pedido)" [class.actual]="i === etapaActual(pedido)">
+                  <span class="punto" aria-hidden="true"></span>
+                  <span class="etapa-nombre">{{ etapa.nombre }}</span>
+                </li>
+              }
+            </ol>
+          }
+
+          <div class="pedido-cuerpo">
+            <div class="productos">
+              <ul class="lineas">
+                @for (item of pedido.items; track item.stock_id) {
+                  <li class="linea">
+                    <a [routerLink]="['/productos', item.producto_id]"><img [src]="item.imagen" [alt]="item.nombre"></a>
+                    <div class="linea-info">
+                      <a class="linea-nombre" [routerLink]="['/productos', item.producto_id]">{{ item.nombre }}</a>
+                      <span class="linea-detalle">
+                        @if (item.talle !== 'Único') { Talle {{ item.talle }} · }
+                        {{ item.cantidad }} {{ item.cantidad === 1 ? 'unidad' : 'unidades' }}
+                      </span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div class="entrega">
+              <h3>{{ pedido.metodo_entrega === 'retiro' ? 'Retiro en el local' : 'Envío a domicilio' }}</h3>
+              <p class="entrega-dato">{{ pedido.nombre_destinatario }} · {{ pedido.telefono_contacto }}</p>
+              @if (pedido.metodo_entrega === 'envio') {
+                <p class="entrega-dato">{{ pedido.direccion }}</p>
+                <p class="entrega-dato">{{ pedido.ciudad }}, {{ pedido.provincia }} ({{ pedido.codigo_postal }})</p>
+              }
+              @if (pedido.notas_entrega) {
+                <p class="entrega-notas">“{{ pedido.notas_entrega }}”</p>
+              }
+              @if (pedido.envio_costo) {
+                <p class="entrega-dato">Envío: {{ precio(pedido.envio_costo) }}</p>
+              }
+            </div>
+          </div>
+
+          @if (pedido.estado === 'pendiente') {
+            <div class="pago">
+              @if (pedido.metodo_pago === 'mercadopago') {
+                <div class="pago-fila">
+                  <p class="pago-texto">Pagá con Mercado Pago para que empecemos a prepararlo.</p>
+                  <button type="button" class="btn" [disabled]="pagando() === pedido.id" (click)="pagarConMercadoPago(pedido)">
+                    {{ pagando() === pedido.id ? 'Abriendo…' : 'Pagar con Mercado Pago' }}
+                  </button>
+                </div>
+              } @else if (pedido.tiene_comprobante) {
+                <div class="pago-fila">
+                  <p class="pago-texto">Recibimos tu comprobante. Lo estamos verificando.</p>
+                  <button type="button" class="btn-linea" (click)="verComprobante(pedido)">Ver comprobante</button>
+                </div>
+              } @else {
+                <div class="pago-fila">
+                  <p class="pago-texto">Falta el comprobante de la transferencia. Si ya no querés el pedido, podés cancelarlo abajo.</p>
+                </div>
+                @if (pedido.datos_transferencia) {
+                  <app-pago-transferencia class="pago-transferencia"
+                    [pedidoId]="pedido.id" [total]="pedido.total" [datos]="pedido.datos_transferencia"
+                    [rechazo]="pedido.observacion_pago" (enviado)="comprobanteSubido(pedido)" />
+                }
+              }
+            </div>
+          }
+
+          @if (pedido.permisos.cancelar) {
+            <footer class="pedido-acciones">
+              <button type="button" class="btn-cancelar" (click)="cancelarPedido(pedido)">Cancelar pedido</button>
+            </footer>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

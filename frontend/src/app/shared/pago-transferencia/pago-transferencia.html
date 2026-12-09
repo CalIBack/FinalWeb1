@@ -1,0 +1,60 @@
+<div class="transferencia">
+
+  @if (rechazo()) {
+    <p class="rechazo"><strong>Rechazamos el comprobante anterior:</strong> {{ rechazo() }}</p>
+  }
+
+  <p class="monto">
+    <span class="monto-etiqueta">Transferí exactamente</span>
+    <span class="monto-valor">{{ precio(total()) }}</span>
+  </p>
+
+  <dl class="datos">
+    @if (datos().alias) {
+      <div class="dato destacado">
+        <dt>Alias</dt>
+        <dd>{{ datos().alias }}</dd>
+      </div>
+    }
+    @if (datos().cbu) {
+      <div class="dato">
+        <dt>CBU / CVU</dt>
+        <dd class="numero">{{ datos().cbu }}</dd>
+      </div>
+    }
+    <div class="dato">
+      <dt>Titular</dt>
+      <dd>{{ datos().titular }}@if (datos().cuit) { · CUIT {{ datos().cuit }} }</dd>
+    </div>
+    @if (datos().banco) {
+      <div class="dato">
+        <dt>Banco</dt>
+        <dd>{{ datos().banco }}</dd>
+      </div>
+    }
+    <div class="dato">
+      <dt>Concepto</dt>
+      <dd>Pedido #{{ pedidoId() }}</dd>
+    </div>
+  </dl>
+
+  <div class="subida">
+    <h4>Subí el comprobante</h4>
+    <p class="nota">Una captura de la transferencia en tu banco o billetera.</p>
+
+    <label class="zona" [attr.for]="'comprobante-' + pedidoId()">
+      <span class="zona-titulo">{{ archivo()?.name || 'Elegir archivo' }}</span>
+      <span class="zona-texto">JPG, PNG o WEBP · hasta 15 MB</span>
+    </label>
+    <input class="oculto" type="file" [id]="'comprobante-' + pedidoId()"
+      accept="image/jpeg,image/png,image/webp" (change)="elegir($event)">
+
+    @if (archivo()) {
+      <button type="button" class="btn-enviar" (click)="enviar()" [disabled]="enviando()">
+        {{ enviando() ? 'Enviando…' : 'Enviar comprobante' }}
+      </button>
+    }
+
+    @if (error()) { <p class="error">{{ error() }}</p> }
+  </div>
+</div>

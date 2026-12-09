@@ -1,0 +1,66 @@
+<header class="navbar" [class.desplazada]="desplazada()">
+  <div class="navbar-container">
+    
+    <a routerLink="/" class="logo">
+      <div class="logo-text">
+        <span class="somos">SOMOS</span>
+        <span class="gentleman">GENTLEMAN<sup class="reg">&reg;</sup></span>
+      </div>
+    </a>
+
+    <nav class="nav-links" [class.abierto]="menuAbierto()" (click)="menuAbierto.set(false)">
+      <a routerLink="/productos" routerLinkActive="active">Productos</a>
+      <a routerLink="/lookbooks" routerLinkActive="active">Lookbooks</a>
+      <a routerLink="/contacto" routerLinkActive="active">Contacto</a>
+    </nav>
+
+    <div class="nav-actions">
+      
+      <div class="user-menu-container">
+        <button class="action-btn" [class.logueado]="auth.estaLogueado()" aria-label="Mi cuenta">
+          <img *ngIf="auth.usuario()?.foto as foto; else iconoUsuario" class="avatar" [src]="urlDeFoto(foto)" alt="">
+          <ng-template #iconoUsuario>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </ng-template>
+        </button>
+        
+        <div class="dropdown-menu">
+
+          <ng-container *ngIf="auth.estaLogueado(); else sinSesion">
+            <span class="dropdown-user">{{ auth.usuario()?.nombre }}</span>
+            <hr>
+            <a routerLink="/perfil">Mi Perfil</a>
+            <a routerLink="/pedidos">Mis Pedidos</a>
+            <a routerLink="/lookbooks" [queryParams]="{ vista: 'mios' }">Mis Lookbooks</a>
+            <ng-container *ngIf="auth.esAdmin()">
+              <hr>
+              <a routerLink="/panel" class="panel-link">Panel de administración</a>
+            </ng-container>
+            <hr>
+            <a class="logout" (click)="cerrarSesion()">Cerrar Sesión</a>
+          </ng-container>
+
+          <ng-template #sinSesion>
+            <a routerLink="/login">Ingresar</a>
+            <a routerLink="/login" [queryParams]="{ modo: 'registrar' }">Crear cuenta</a>
+          </ng-template>
+
+        </div>
+      </div>
+
+      <button class="action-btn menu-btn" [class.abierto]="menuAbierto()" aria-label="Menú"
+        [attr.aria-expanded]="menuAbierto()" (click)="menuAbierto.set(!menuAbierto())">
+        <span></span><span></span><span></span>
+      </button>
+
+      <button class="action-btn cart-btn" aria-label="Abrir carrito" (click)="carrito.panelAbierto.set(true)">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <!-- Se vuelve a crear con cada cambio de cantidad: así late al agregar -->
+        @for (n of [carrito.cantidadTotal()]; track n) {
+          @if (n > 0) { <span class="cart-badge">{{ n }}</span> }
+        }
+      </button>
+
+    </div>
+  </div>
+</header>

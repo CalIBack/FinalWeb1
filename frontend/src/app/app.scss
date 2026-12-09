@@ -1,0 +1,27 @@
+
+.carga-pagina {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 3000;
+  pointer-events: none;
+  background: var(--color-acento);
+  transform-origin: left;
+  opacity: 0;
+  // Al terminar se completa y se desvanece
+  transition: opacity 0.4s ease 0.15s;
+  view-transition-name: carga-pagina;
+
+  &.activa {
+    opacity: 1;
+    transition: none;
+    animation: carga-pagina 8s cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+  }
+}
+
+@keyframes carga-pagina {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}

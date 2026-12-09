@@ -1,0 +1,4 @@
+config/config.php
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

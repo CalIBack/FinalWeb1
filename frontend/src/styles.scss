@@ -1,0 +1,115 @@
+/* src/styles.scss */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  /* Paleta de Colores Oficial */
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+  --color-acento: #AA9060;        /* dorado de la marca, el tema lo cambia */
+  --color-acento-rgb: 197, 175, 100; /* el mismo color en números, para los rgba con transparencia */
+  --color-green: #008C73;
+  --color-silver: #B3B3B3;
+  --color-magenta: #E30150;
+
+  /* Tipografías */
+  --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-title: 'Didot', 'Playfair Display', serif; /* Playfair como fallback elegante de Didot */
+  --font-accent: cursive; /* Para la Fastpen */
+}
+
+/* Temas de diseño, se elige uno en instalar.php y Angular lo pone como <html data-tema="..."> al arrancar
+   Cada tema cambia solo el color de acento, sale de la paleta del manual de marca
+   clasico es el de arriba, negro y dorado */
+:root[data-tema="esmeralda"] {
+  --color-acento: #008C73;
+  --color-acento-rgb: 0, 140, 115;
+}
+
+:root[data-tema="magenta"] {
+  --color-acento: #E30150;
+  --color-acento-rgb: 227, 1, 80;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--color-black);
+  color: var(--color-white);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  // Una palabra larga (nombre, título, dirección) se corta antes que desbordar la página
+  overflow-wrap: anywhere;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+// Zonas para soltar o pegar archivos (directiva appSoltarArchivos)
+[tabindex="-1"]:focus { outline: none; }
+
+// Botón del ojo en los campos de contraseña (directiva VerClave)
+.ver-clave {
+  position: relative;
+  display: block;
+
+  input { width: 100%; padding-right: 2.6rem !important; }
+}
+
+.ver-clave-btn {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0.3rem;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+
+  &:hover { color: var(--color-acento); }
+}
+
+// ---------- Movimiento ----------
+// Curva lenta al final: las cosas se acomodan, no rebotan
+:root {
+  --ease-sastre: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Entrada al bajar (directiva appAparecer). Usa translate/scale sueltos para no pisar los transform de cada componente
+.ap {
+  opacity: 0;
+  transition:
+    opacity 0.9s var(--ease-sastre) var(--ap-retraso, 0ms),
+    translate 0.9s var(--ease-sastre) var(--ap-retraso, 0ms),
+    scale 0.9s var(--ease-sastre) var(--ap-retraso, 0ms),
+    clip-path 1.2s var(--ease-sastre) var(--ap-retraso, 0ms);
+
+  &.ap-subir { translate: 0 28px; }
+  &.ap-izquierda { translate: -32px 0; }
+  &.ap-derecha { translate: 32px 0; }
+  &.ap-sello { scale: 0.92; }
+  &.ap-cortina { opacity: 1; clip-path: inset(100% 0 0 0); }
+
+  &.ap-visible {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  &.ap-cortina.ap-visible { clip-path: inset(0 0 0 0); }
+}
+
+// Cambio de página: fundido corto; la barra de navegación queda quieta
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: ease;
+}
+

@@ -1,0 +1,66 @@
+<div class="p-pagina">
+  <header class="p-cabecera">
+    <div>
+      <h1>Productos</h1>
+      <p class="p-bajada">{{ productos().length }} piezas en el catálogo.</p>
+    </div>
+    <a routerLink="/panel/productos/nuevo" class="p-btn">+ Nuevo producto</a>
+  </header>
+
+  @if (cargando()) {
+    <p class="p-mensaje">Cargando productos…</p>
+  } @else if (errorCarga()) {
+    <p class="p-aviso error">{{ errorCarga() }}</p>
+  } @else {
+    <div class="p-herramientas">
+      <div class="p-buscador">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" placeholder="Buscar por nombre, modelo o color" [(ngModel)]="buscar">
+      </div>
+      <select class="p-select" aria-label="Categoría" [(ngModel)]="categoria">
+        <option value="">Todas las categorías</option>
+        @for (c of categorias(); track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+      <select class="p-select" aria-label="Estado" [(ngModel)]="filtro">
+        <option value="todos">Todos</option>
+        <option value="tienda">En la tienda</option>
+        <option value="ocultos">Ocultos</option>
+        <option value="sin-stock">Sin stock</option>
+        <option value="stock-bajo">Stock bajo (≤ {{ stockBajo }})</option>
+      </select>
+    </div>
+
+    @if (visibles().length === 0) {
+      <p class="p-vacio">Ningún producto coincide.</p>
+    } @else {
+      <div class="p-lista">
+        <div class="p-lista-cabecera fila-producto">
+          <span></span><span>Producto</span><span>Categoría</span><span class="p-num">Precio</span><span class="p-num">Stock</span><span>Estado</span>
+        </div>
+        @for (p of visibles(); track p.id) {
+          <a class="p-fila clic fila-producto" [class.apagada]="!p.visible" [routerLink]="['/panel/productos', p.id]">
+            <img class="p-miniatura" [src]="imagen(p)" [alt]="p.nombre" loading="lazy" (error)="sinFoto($event)">
+            <span class="nombre">
+              <span class="p-titulo-fila">{{ p.nombre }}</span>
+              <span class="p-sub">#{{ p.id }} · {{ carpeta(p) }}</span>
+            </span>
+            <span class="categoria">{{ p.categoria }}<span class="p-sub">{{ p.subcategoria }}</span></span>
+            <span class="p-num">
+              {{ precio(precioFinal(p)) }}
+              @if (p.descuento) { <span class="p-sub"><s>{{ precio(p.precio) }}</s> · {{ p.descuento }}</span> }
+            </span>
+            <span class="p-num">
+              @let s = stockTotal(p);
+              <span class="stock" [class.cero]="s === 0" [class.bajo]="s > 0 && s <= stockBajo">{{ s }}</span>
+              <span class="p-sub">{{ p.variaciones_stock.length }} {{ p.variaciones_stock.length === 1 ? 'talle' : 'talles' }}</span>
+            </span>
+            <span class="estados">
+              @if (!p.visible) { <span class="p-chip tenue punteado">Oculto</span> } @else { <span class="p-chip ok">En la tienda</span> }
+              @if (p.variante_destacada) { <span class="p-chip oro">Destacado</span> }
+            </span>
+          </a>
+        }
+      </div>
+    }
+  }
+</div>

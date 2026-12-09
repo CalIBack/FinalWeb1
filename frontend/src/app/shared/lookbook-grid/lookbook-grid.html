@@ -1,0 +1,21 @@
+<div class="grilla" [class.miniatura]="miniatura()" [class.editable]="editable()">
+  @for (ruta of mostradas(); track $index; let i = $index) {
+    <figure class="foto" (click)="abrir(i)">
+      <img [src]="urlDeFoto(ruta)" alt="" loading="lazy">
+      @if (editable()) {
+        <button type="button" class="quitar" aria-label="Quitar foto" (click)="quitar.emit(i)">×</button>
+      }
+    </figure>
+  }
+</div>
+
+@if (abierta() !== null) {
+  <div class="visor" (click)="abierta.set(null)">
+    <button type="button" class="visor-cerrar" aria-label="Cerrar">×</button>
+    @if (fotos().length > 1) {
+      <button type="button" class="visor-flecha izquierda" aria-label="Anterior" (click)="navegar(-1, $event)">‹</button>
+      <button type="button" class="visor-flecha derecha" aria-label="Siguiente" (click)="navegar(1, $event)">›</button>
+    }
+    <img [src]="urlDeFoto(fotos()[abierta()!])" alt="" (click)="$event.stopPropagation()">
+  </div>
+}
